@@ -16,7 +16,6 @@ import type { IEngineNext, IGridNext } from "./types.ts";
 import type { EmptyCallback } from "../types.ts";
 import { KEY_SEPARATOR } from "./constants.ts";
 import { comparePoints } from "./helpers.ts";
-export { gridContainsGrid } from "https://jsr.io/@cell-auto/game-of-life-engine/0.13.0/src/geometry/geometry.ts";
 
 /**
  * @deprecated use implementation from @cell-auto/game-of-life-engine

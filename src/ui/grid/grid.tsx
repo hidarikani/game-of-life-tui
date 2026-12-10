@@ -8,7 +8,7 @@ export function Grid() {
   let content = <Empty>{UNMEASURED}</Empty>;
 
   if (snapshot !== null) {
-    content = <Text wrap="truncate">{snapshot}</Text>;
+    content = <Text wrap="truncate">{snapshot.toString()}</Text>;
   }
 
   return (

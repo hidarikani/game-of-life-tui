@@ -45,7 +45,7 @@ export function PatternWizard({ onCancel, onSubmit }: Props) {
 
     return (
       <PlacePattern
-        inner={generation}
+        grid={generation}
         onCancel={handleCancel}
         onSubmit={handlePlaceSubmit}
       />

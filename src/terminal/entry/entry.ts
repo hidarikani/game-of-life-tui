@@ -1,4 +1,5 @@
-import { parseArgs } from "@std/cli/parse-args";
+import { parseArgs } from "node:util";
+
 import * as v from "valibot";
 
 import { CLI_ARGS } from "../constants.ts";
@@ -11,23 +12,25 @@ import type { ValidArgs } from "./schema/types.ts";
 
 export function handleArguments(): ValidArgs {
   /*
-   * parseArgs coerces numeric-looking args to numbers unless they're listed in
-   * options.string or options.boolean. All args are deliberately listed in
-   * options.string so valibot handles conversion (with more control), and
-   * options.default is omitted because valibot handles defaults too.
+   * All args are declared as strings so valibot handles conversion (with more
+   * control), and defaults are omitted because valibot handles those too.
+   * strict: false keeps unknown args in `values` so valibot's strictObject
+   * reports them, instead of parseArgs throwing its own error.
    */
-  const args = parseArgs(Deno.args, {
-    string: [
-      CLI_ARGS.INTERACTIVE,
-      CLI_ARGS.PATTERN,
-      CLI_ARGS.GRID_WIDTH,
-      CLI_ARGS.GRID_HEIGHT,
-      CLI_ARGS.GENERATIONS,
-    ],
+  const { values } = parseArgs({
+    args: process.argv.slice(2),
+    strict: false,
+    allowPositionals: true,
+    options: {
+      [CLI_ARGS.INTERACTIVE]: { type: "string" },
+      [CLI_ARGS.PATTERN]: { type: "string" },
+      [CLI_ARGS.GRID_WIDTH]: { type: "string" },
+      [CLI_ARGS.GRID_HEIGHT]: { type: "string" },
+      [CLI_ARGS.GENERATIONS]: { type: "string" },
+    },
   });
 
-  const { _, ...onlyKnown } = args;
-  return v.parse(ArgSchema, onlyKnown);
+  return v.parse(ArgSchema, { ...values });
 }
 
 export async function main() {
@@ -47,14 +50,14 @@ export async function main() {
           );
         }
       });
-      Deno.exit(1);
+      process.exit(1);
     }
     throw e;
   }
 
   if (args.interactive) {
-    await enterInteractiveMode(args);
+    await enterInteractiveMode();
   } else {
-    await enterNonInteractiveMode(args);
+    enterNonInteractiveMode(args);
   }
 }

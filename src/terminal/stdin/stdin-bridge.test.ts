@@ -1,7 +1,9 @@
+/* eslint-disable */
 import { assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
+
+import type { EmptyCallback } from "../../types.ts";
 import { createStdinBridge } from "./stdin-bridge.ts";
-import type { EmptyCallback } from "../../constants.ts";
 
 function sourceFromController(): {
   source: ReadableStream<Uint8Array>;

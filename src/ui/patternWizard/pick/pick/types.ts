@@ -1,11 +1,11 @@
-import type { EmptyCallback } from "../../../../constants.ts";
+import type { EmptyCallback } from "../../../../types.ts";
 
 export type SubmitCallback = (
   patternKey: string,
   patternGeneration: number,
 ) => void;
 
-export type Props = {
+export interface Props {
   onCancel: EmptyCallback;
   onSubmit: SubmitCallback;
-};
+}

@@ -1,27 +1,24 @@
 import { useCallback, useState } from "react";
-import { Box, useApp, useInput } from "ink";
 
-import { useTick } from "../../context/engine/engine.tsx";
-import { useAppDispatch, useAppSelector } from "../../store/hooks.ts";
-import {
-  setLiveCells,
-} from "../../store/firstGeneration/firstGenerationSlice.ts";
-import { PatternWizard } from "../patternWizard/wizard/patternWizard.tsx";
 import type { IGrid } from "@cell-auto/game-of-life-engine";
-import { selectRows } from "../../store/terminal/terminalSlice.ts";
+import { Box, useApp, useInput, useWindowSize } from "ink";
+
+import { setLiveCells } from "../../store/firstGeneration/firstGenerationSlice.ts";
+import { useAppDispatch } from "../../store/hooks.ts";
 import { Game } from "../game/game.tsx";
-import { KEY_QUIT, KEY_TICK, KEY_WIZARD, VIEWS } from "./constants.ts";
+import { PatternWizard } from "../patternWizard/wizard/patternWizard.tsx";
+import { KEY_QUIT, KEY_WIZARD, VIEWS } from "./constants.ts";
 import type { View } from "./types.ts";
 
 export function App() {
   const [view, setView] = useState<View>(VIEWS.GAME);
-  const terminalRows = useAppSelector(selectRows);
 
   const dispatch = useAppDispatch();
-  const tick = useTick();
   const { exit } = useApp();
 
-  useInput((input, key) => {
+  const { columns, rows } = useWindowSize();
+
+  useInput((input, _key) => {
     // Special keys arrive as their own event with an empty input string.
     if (input === "") {
       // do nothing
@@ -37,9 +34,7 @@ export function App() {
         return;
       }
       if (view === VIEWS.GAME) {
-        if (ch === KEY_TICK.LOWER || ch === KEY_TICK.UPPER) {
-          tick();
-        } else if (ch === KEY_WIZARD.LOWER || ch === KEY_WIZARD.UPPER) {
+        if (ch === KEY_WIZARD.LOWER || ch === KEY_WIZARD.UPPER) {
           setView(VIEWS.PATTERN_WIZARD);
         }
       }
@@ -61,10 +56,7 @@ export function App() {
 
   return (
     <>
-      <Box
-        height={terminalRows}
-        overflow="hidden"
-      >
+      <Box width={columns} height={rows} overflow="hidden">
         {view === VIEWS.GAME && <Game />}
         {view === VIEWS.PATTERN_WIZARD && (
           <PatternWizard

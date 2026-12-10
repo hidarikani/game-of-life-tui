@@ -1,36 +1,35 @@
-import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+
+import type { IGrid } from "@cell-auto/game-of-life-engine";
+
+import { usePatternLib } from "../../../context/pattern/pattern.tsx";
+import { genErrPatternNotFound } from "../../../messages.ts";
 import { PickPattern } from "../pick/pick/pickPattern.tsx";
 import { PlacePattern } from "../place/place/placePattern.tsx";
-import type { IGrid } from "@cell-auto/game-of-life-engine";
 import type { Props } from "./types.ts";
-import { genErrPatternNotFound } from "../../../messages.ts";
-import { usePatternLib } from "../../../context/pattern/pattern.tsx";
 
 export function PatternWizard({ onCancel, onSubmit }: Props) {
   const [key, setKey] = useState<string | null>(null);
-  const [generationIndex, setGenerationIndex] = useState<number | null>(
-    null,
-  );
+  const [generationIndex, setGenerationIndex] = useState<number | null>(null);
   const patternLib = usePatternLib();
 
-  const isSelectionComplete = key !== null &&
-    generationIndex !== null;
+  const isSelectionComplete = key !== null && generationIndex !== null;
 
   const handleCancel = useCallback(() => {
     onCancel();
   }, [onCancel]);
 
-  const handlePickSubmit = useCallback(
-    (key: string, generation: number) => {
-      setKey(key);
-      setGenerationIndex(generation);
-    },
-    [],
-  );
+  const handlePickSubmit = useCallback((key: string, generation: number) => {
+    setKey(key);
+    setGenerationIndex(generation);
+  }, []);
 
-  const handlePlaceSubmit = useCallback((grid: IGrid) => {
-    onSubmit(grid);
-  }, [onSubmit]);
+  const handlePlaceSubmit = useCallback(
+    (grid: IGrid) => {
+      onSubmit(grid);
+    },
+    [onSubmit],
+  );
 
   const patternPlacementFragment = useMemo(() => {
     if (!isSelectionComplete) {
@@ -51,15 +50,20 @@ export function PatternWizard({ onCancel, onSubmit }: Props) {
         onSubmit={handlePlaceSubmit}
       />
     );
-  }, [key, generationIndex, patternLib, handleCancel, handlePlaceSubmit]);
+  }, [
+    isSelectionComplete,
+    patternLib,
+    key,
+    generationIndex,
+    handleCancel,
+    handlePlaceSubmit,
+  ]);
 
-  const visibleStep: ReactNode = isSelectionComplete
-    ? patternPlacementFragment
-    : <PickPattern onCancel={handleCancel} onSubmit={handlePickSubmit} />;
-
-  return (
-    <>
-      {visibleStep}
-    </>
+  const visibleStep: ReactNode = isSelectionComplete ? (
+    patternPlacementFragment
+  ) : (
+    <PickPattern onCancel={handleCancel} onSubmit={handlePickSubmit} />
   );
+
+  return <>{visibleStep}</>;
 }

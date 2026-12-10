@@ -1,155 +1,145 @@
-import {
-  type IGrid,
-  type IPatternLib,
-  pointToCellKey,
-} from "@cell-auto/game-of-life-engine";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import {
-  createContext,
-  useContext,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { genErrPatternNotFound } from "../../messages.ts";
-import type {
-  EngineProviderProps,
-  EngineStoreProviderProps,
-  GenerationProps,
-} from "./types.ts";
-import type { EmptyCallback } from "../../constants.ts";
+import type { IGrid } from "@cell-auto/game-of-life-engine";
+import { useBoxMetrics, useInput, type DOMElement } from "ink";
+
 import { EngineNext, GridNext } from "../../next/next.ts";
 import type { IEngineNext, IGridNext } from "../../next/types.ts";
+import { selectGridMode } from "../../store/firstGeneration/firstGenerationSlice.ts";
 import { useAppSelector } from "../../store/hooks.ts";
-import {
-  selectGridMode,
-  selectLiveCells,
-} from "../../store/firstGeneration/firstGenerationSlice.ts";
-import { selectGridSize } from "../../store/terminal/terminalSlice.ts";
-import { CONTEXT_NAME } from "./messages.ts";
-import { genMsgContextMissing, UNKNOWN } from "../messages.ts";
+import { KEY_TICK } from "../../ui/layout/constants.ts";
+import type { GenerationProps } from "./types.ts";
 
-export function makeGeneration(
-  patternLib: IPatternLib,
-  { patternKey, patternOffset, patternGeneration, gridSize, gridMode }:
-    GenerationProps,
-): IGridNext {
+export function makeGeneration({
+  patternProps,
+  gridSize,
+  gridMode,
+}: GenerationProps): IGridNext {
   const firstGeneration = new GridNext({
     gridSize,
     mode: gridMode,
   });
-  const pattern = patternLib.getPatternByKey(patternKey);
 
-  if (pattern === null) {
-    throw new Error(genErrPatternNotFound(patternKey));
+  if (patternProps !== undefined) {
+    const { patternOffset, patternGeneration } = patternProps;
+    firstGeneration.writeGrid({
+      inner: patternGeneration,
+      offset: patternOffset,
+    });
   }
-
-  firstGeneration.writeGrid({
-    inner: pattern.generations[patternGeneration],
-    offset: patternOffset,
-  });
 
   return firstGeneration;
 }
 
-export function makeEngine(
-  firstGeneration: IGrid,
-): IEngineNext {
+export function makeEngine(firstGeneration: IGrid): IEngineNext {
   return new EngineNext({
     firstGeneration,
   });
 }
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), Math.max(min, max));
+}
 
-const EngineContext = createContext<IEngineNext | null>(null);
-EngineContext.displayName = CONTEXT_NAME;
+export function useEngine(patternGeneration?: IGrid) {
+  const boxRef = useRef<DOMElement | null>(null);
+  const engineRef = useRef<IEngineNext | null>(null);
+  const { width, height, hasMeasured } = useBoxMetrics(boxRef);
+  const gridMode = useAppSelector(selectGridMode);
+  const [snapshot, setSnapshot] = useState<IGrid | null>(null);
+  const [offsetX, setOffsetX] = useState<number>(0);
+  const [offsetY, setOffsetY] = useState<number>(0);
 
-function EngineStoreProvider(
-  { firstGeneration, children }: EngineStoreProviderProps,
-) {
-  /*
-   * The store is stateful: each tick appends to the generation history,
-   * which must survive re-renders. `useMemo` won't do, because React may
-   * discard its cache at any time, losing the history. Instead, `useState`
-   * holds the store (the setter is never used). Its initial value only
-   * matters on mount, so the lazy initializer form avoids calling
-   * `makeEngineStore` on every render.
-   */
-  const [engine] = useState(() =>
-    new EngineNext({
+  const tick = useCallback(() => {
+    const engine = engineRef.current;
+    if (engine !== null) {
+      engine.evolveGrid();
+      setSnapshot(engine.presentGeneration);
+    }
+  }, []);
+
+  const movePlacement = useCallback(
+    (dx: number, dy: number) => {
+      if (patternGeneration === undefined) return;
+
+      const size = patternGeneration.gridSize;
+      // The engine rejects a pattern that would extend past the grid, and
+      // silently accepts negative offsets, so clamp to the valid range here.
+      const newOffsetX = clamp(offsetX + dx, 0, width - size.w);
+      const newOffsetY = clamp(offsetY + dy, 0, height - size.h);
+
+      if (newOffsetX !== offsetX) {
+        setOffsetX(newOffsetX);
+      }
+      if (newOffsetY !== offsetY) {
+        setOffsetY(newOffsetY);
+      }
+    },
+    [height, offsetX, offsetY, patternGeneration, width],
+  );
+
+  useInput((input, key) => {
+    // Special keys arrive as their own event with an empty input string.
+    if (input === "") {
+      if (key.upArrow) movePlacement(0, -1);
+      else if (key.downArrow) movePlacement(0, 1);
+      else if (key.leftArrow) movePlacement(-1, 0);
+      else if (key.rightArrow) movePlacement(1, 0);
+    }
+
+    // Printable keys can arrive batched in one chunk (typed during startup,
+    // or pasted), with Enter embedded as a literal newline, so handle each
+    // character against the state the previous character produced — the way
+    // the old one-byte read loop did.
+    for (const ch of input) {
+      if (ch === KEY_TICK.LOWER || ch === KEY_TICK.UPPER) {
+        tick();
+      }
+    }
+  });
+
+  useEffect(() => {
+    if (!hasMeasured) return;
+
+    const gridSize = {
+      w: width,
+      h: height,
+    };
+
+    let patternProps;
+
+    if (patternGeneration !== undefined) {
+      patternProps = {
+        patternGeneration,
+        patternOffset: { x: offsetX, y: offsetY },
+      };
+    }
+
+    const firstGeneration = makeGeneration({
+      patternProps,
+      gridSize,
+      gridMode,
+    });
+
+    engineRef.current = new EngineNext({
       firstGeneration,
-    })
+    });
+
+    setSnapshot(engineRef.current.presentGeneration);
+  }, [
+    hasMeasured,
+    width,
+    height,
+    patternGeneration,
+    gridMode,
+    offsetX,
+    offsetY,
+  ]);
+
+  return useMemo(
+    () => ({
+      snapshot,
+      boxRef,
+    }),
+    [snapshot],
   );
-
-  return <EngineContext value={engine}>{children}</EngineContext>;
-}
-
-export function EngineProvider(
-  { children }: EngineProviderProps,
-) {
-  const liveCellsArr = useAppSelector(selectLiveCells);
-  const liveCells = new Set(liveCellsArr.map((point) => pointToCellKey(point)));
-  const gridSize = useAppSelector(selectGridSize);
-  const mode = useAppSelector(selectGridMode);
-  const firstGeneration = new GridNext({ gridSize, liveCells, mode });
-
-  /*
-   * Changing the key remounts `EngineStoreProvider`, which re-runs its
-   * `useState` initializer and resets the engine's generation history.
-   */
-  return (
-    <EngineStoreProvider
-      key={firstGeneration.serialize()}
-      firstGeneration={firstGeneration}
-    >
-      {children}
-    </EngineStoreProvider>
-  );
-}
-
-/**
- * Subscribes to the engine and returns the present generation.
- * Re-renders the calling component on every tick.
- * To advance the simulation without subscribing, use {@link useTick}.
- *
- * @throws If called outside of an `EngineProvider`.
- */
-export function usePresent(): IGridNext {
-  const engineStore = useContext(EngineContext);
-  if (engineStore === null) {
-    throw new Error(
-      genMsgContextMissing(
-        "useEngineSnapshot",
-        EngineContext.displayName ?? UNKNOWN,
-      ),
-    );
-  }
-
-  const snapshot = useSyncExternalStore(
-    engineStore.subscribe,
-    engineStore.getSnapshot,
-  );
-
-  return GridNext.fromGrid(snapshot);
-}
-
-/**
- * Returns a function that advances the engine by one generation.
- * Does not subscribe to the engine, so the calling component won't re-render
- * as the simulation runs. The returned function has a stable identity and is
- * safe to use as an effect dependency.
- * To read the current generation, use {@link usePresent}.
- *
- * @throws If called outside of an `EngineProvider`.
- */
-export function useTick(): EmptyCallback {
-  const engineStore = useContext(EngineContext);
-  if (engineStore === null) {
-    throw new Error(
-      genMsgContextMissing(
-        "useEngineTick",
-        EngineContext.displayName ?? UNKNOWN,
-      ),
-    );
-  }
-
-  return engineStore.tick;
 }

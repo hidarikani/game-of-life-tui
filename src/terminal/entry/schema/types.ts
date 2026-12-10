@@ -1,4 +1,4 @@
-import type * as v from "@valibot/valibot";
+import type * as v from "valibot";
 import type { ArgSchema } from "./args.ts";
 
 export type ValidArgs = v.InferOutput<typeof ArgSchema>;

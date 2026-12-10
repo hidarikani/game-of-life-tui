@@ -1,4 +1,5 @@
-import * as v from "@valibot/valibot";
+/* eslint-disable */
+import * as v from "valibot";
 import { assertEquals, assertObjectMatch, assertThrows } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import { MIN_GRID_SIZE } from "@cell-auto/game-of-life-engine";

@@ -1,10 +1,10 @@
-import * as v from "@valibot/valibot";
+import { MIN_GRID_SIZE } from "@cell-auto/game-of-life-engine";
+import * as v from "valibot";
 
+import { makePatternLib } from "../../../context/pattern/pattern.tsx";
 import { genErrPatternNotFound } from "../../../messages.ts";
 import { MIN_GENERATIONS, PATTERN_KEYS } from "../../../next/constants.ts";
 import { CLI_ARGS } from "../../constants.ts";
-import { makePatternLib } from "../../../context/pattern/pattern.tsx";
-import { MIN_GRID_SIZE } from "@cell-auto/game-of-life-engine";
 
 const NonEmptyString = v.pipe(v.string(), v.trim(), v.nonEmpty());
 

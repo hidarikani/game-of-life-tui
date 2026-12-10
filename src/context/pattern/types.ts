@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
 
-export type PatternProviderProps = {
+export interface PatternProviderProps {
   children: ReactNode;
-};
+}

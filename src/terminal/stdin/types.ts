@@ -1,1 +1,3 @@
-export type RawStdin = { setRaw?: (mode: boolean) => void };
+export interface RawStdin {
+  setRaw?: (mode: boolean) => void;
+}

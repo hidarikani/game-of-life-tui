@@ -1,5 +1,5 @@
-import { IGrid } from "@cell-auto/game-of-life-engine";
+import type { IGrid } from "@cell-auto/game-of-life-engine";
 
-export type Props = {
+export interface Props {
   grid: IGrid | null;
-};
+}

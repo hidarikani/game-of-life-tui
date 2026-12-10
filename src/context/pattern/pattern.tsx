@@ -1,10 +1,10 @@
-import type { IPatternLib } from "@cell-auto/game-of-life-engine";
+import { createContext, use } from "react";
 
-import { createContext, useContext } from "react";
-import { PatternLib } from "@cell-auto/game-of-life-engine";
+import { PatternLib, type IPatternLib } from "@cell-auto/game-of-life-engine";
+
+import { genMsgContextMissing, UNKNOWN } from "../messages.ts";
 import { CONTEXT_NAME } from "./messages.ts";
 import type { PatternProviderProps } from "./types.ts";
-import { genMsgContextMissing, UNKNOWN } from "../messages.ts";
 
 let patternLib: null | IPatternLib = null;
 
@@ -22,7 +22,7 @@ export function PatternProvider({ children }: PatternProviderProps) {
 }
 
 export function usePatternLib(): IPatternLib {
-  const patternLib = useContext(PatternContext);
+  const patternLib = use(PatternContext);
   if (patternLib === null) {
     throw new Error(
       genMsgContextMissing(

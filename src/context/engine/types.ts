@@ -1,26 +1,36 @@
 import type { ReactNode } from "react";
-import type { GridMode, GridSize, Point } from "@cell-auto/game-of-life-engine";
-import type { EmptyCallback } from "../../constants.ts";
-import type { IGridNext } from "../../next/types.ts";
 
-export type GenerationProps = {
-  patternKey: string;
+import type {
+  GridMode,
+  GridSize,
+  IGrid,
+  Point,
+} from "@cell-auto/game-of-life-engine";
+
+import type { IGridNext } from "../../next/types.ts";
+import type { EmptyCallback } from "../../types.ts";
+
+export interface PatternProps {
   patternOffset: Point;
-  patternGeneration: number;
+  patternGeneration: IGrid;
+}
+
+export interface GenerationProps {
   gridSize: GridSize;
   gridMode: GridMode;
-};
+  patternProps?: PatternProps;
+}
 
-export type EngineContext = {
+export interface EngineContext {
   currentGeneration: string;
   tick: EmptyCallback;
-};
+}
 
-export type EngineStoreProviderProps = {
+export interface EngineStoreProviderProps {
   firstGeneration: IGridNext;
   children: ReactNode;
-};
+}
 
-export type EngineProviderProps = {
+export interface EngineProviderProps {
   children: ReactNode;
-};
+}

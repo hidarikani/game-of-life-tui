@@ -1,8 +1,8 @@
-import type { EmptyCallback } from "../../../constants.ts";
+import type { EmptyCallback } from "../../../types.ts";
 
-export type Props = {
+export interface Props {
   label: string;
   onPress: EmptyCallback;
   isDisabled?: boolean;
   id?: string;
-};
+}

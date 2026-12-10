@@ -1,0 +1,104 @@
+{
+  // Needed for type-aware linting (typescript-eslint projectService).
+  // Mirrors Deno's strict defaults, set up for the future Vite + Node setup.
+  // Nothing is emitted (noEmit): tsc only type-checks; Deno/Vite/esbuild transpile.
+  "compilerOptions": {
+    // ── Language & modules ──────────────────────────────────────────────
+
+    // Syntax level TS would downlevel to. With noEmit it mainly affects semantics
+    // like useDefineForClassFields (true for ES2022+). ESNext matches Deno's recent
+    // V8. After moving to Vite, pin "lib" to your browser target so too-new APIs
+    // become type errors (Vite doesn't polyfill).
+    "target": "ESNext",
+
+    // Built-in type declarations only, no polyfills.
+    // ESNext: newest built-ins (toSorted, Set methods, Promise.withResolvers…).
+    // DOM: window, document, fetch, HTMLElement…
+    // DOM.Iterable: for…of / spread on NodeList, FormData.entries() (folded into
+    // DOM in newer TS versions; harmless to keep).
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+
+    // Native ESM semantics (import.meta, top-level await). "bundler" resolution
+    // requires ES2015+. Alternative for Vite: "preserve" (TS 5.4+), which implies
+    // bundler resolution and models what a bundler does more closely.
+    "module": "ESNext",
+
+    // Resolve like Vite/esbuild: honors package.json "exports"/"imports", and
+    // relative imports don't need file extensions (unlike "nodenext").
+    "moduleResolution": "bundler",
+
+    // Treat every non-.d.ts file as a module, even one with no import/export,
+    // so top-level names don't leak into a shared global script scope.
+    "moduleDetection": "force",
+
+    // Automatic JSX runtime: compiles to calls from react/jsx-runtime, so no
+    // `import React` needed. Works for React DOM and Ink. jsxImportSource defaults to "react".
+    "jsx": "react-jsx",
+
+    // ── Transpiler interop ─────────────────────────────────────────────
+
+    // Allows Deno-style `import x from "./x.ts"`. Only valid with noEmit or
+    // emitDeclarationOnly; fine with Vite since nothing is emitted.
+    // If tsc ever needs to emit, see rewriteRelativeImportExtensions (TS 5.7+).
+    "allowImportingTsExtensions": true,
+
+    // tsc only type-checks and writes no output.
+    "noEmit": true,
+
+    // Imports/exports are kept as written: anything without the `type` modifier
+    // stays in the output, so type-only imports must use `import type` /
+    // `import { type X }`. Per-file transpilers can't guess which imports are
+    // types; replaces importsNotUsedAsValues / preserveValueImports.
+    "verbatimModuleSyntax": true,
+
+    // Reports code that can't be transpiled one file at a time, the way
+    // esbuild/SWC/Vite/Deno work (e.g. const enum across files, some namespace
+    // merging). Mostly overlaps with verbatimModuleSyntax; keeping both is fine.
+    "isolatedModules": true,
+
+    // `import data from "./data.json"` with the type inferred from the JSON.
+    // Deno also requires `with { type: "json" }`, which TS understands.
+    "resolveJsonModule": true,
+
+    // ── Strictness ─────────────────────────────────────────────────────
+
+    // Turns on all strict-family checks: noImplicitAny, strictNullChecks,
+    // strictFunctionTypes, strictBindCallApply, strictPropertyInitialization,
+    // noImplicitThis, alwaysStrict, useUnknownInCatchVariables,
+    // strictBuiltinIteratorReturn. New ones turn on automatically when you upgrade TS.
+    "strict": true,
+
+    // Error when a non-empty `case` runs into the next one without
+    // break/return/throw. Stacked empty cases (`case "a": case "b":`) are still OK.
+    "noFallthroughCasesInSwitch": true,
+
+    // A subclass method that replaces a base-class method needs the `override`
+    // keyword, so renaming/removing the base method gives an error instead of
+    // a silent orphan.
+    "noImplicitOverride": true,
+
+    // Skip type-checking all .d.ts files (dependencies' and your own). Faster checks,
+    // and avoids conflicts between third-party types (DOM + Node loaded together).
+    // Your own .ts code is still fully checked against them.
+    "skipLibCheck": true,
+
+    // ── Ambient types ─────────────────────────────────────────────────
+
+    // Only @types/node (must be installed) loads globally; by default TS loads
+    // every package in node_modules/@types. Explicit imports of other typed packages still work.
+    // Note: with DOM + Node, setTimeout returns NodeJS.Timeout, not number;
+    // use ReturnType<typeof setTimeout> if it matters.
+    // Node types for the Ink/CLI side. While on Deno you can also generate the
+    // Deno namespace types with `deno types > deno.d.ts` and add it to "include".
+    "types": ["node"]
+    // Worth considering:
+    // "noUncheckedIndexedAccess": true,   // arr[i] / record[key] become T | undefined
+    // "exactOptionalPropertyTypes": true, // `a?: string` doesn't accept an explicit undefined
+    // "erasableSyntaxOnly": true,         // TS 5.8+: bans enum/namespace/param properties
+  },
+
+  // Files in this project. Config files outside src (vite.config.ts,
+  // eslint.config.ts) aren't covered: list them under projectService's
+  // allowDefaultProject or add a separate tsconfig.node.json for them.
+  "include": ["src"]
+}

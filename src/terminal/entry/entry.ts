@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import * as v from "valibot";
 
 import { CLI_ARGS } from "../constants.ts";
-import { enterInteractiveMode } from "../interactive/internactive.ts";
+import { enterInteractiveMode } from "../interactive/interactive.ts";
 import { enterNonInteractiveMode } from "../nonInteractive/nonInteractive.ts";
 import { LONG_ARG_PREFIX } from "./constants.ts";
 import { INVALID_ARGUMENTS } from "./messages.ts";

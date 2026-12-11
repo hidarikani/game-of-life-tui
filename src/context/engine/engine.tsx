@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import type { IGrid } from "@cell-auto/game-of-life-engine";
+import type { GridSize, IGrid } from "@cell-auto/game-of-life-engine";
 import { useBoxMetrics, useInput, type DOMElement } from "ink";
 
 import { EngineNext, GridNext } from "../../next/next.ts";
@@ -49,6 +49,11 @@ export function useEngine(patternGeneration?: IGrid) {
   const [offsetX, setOffsetX] = useState<number>(0);
   const [offsetY, setOffsetY] = useState<number>(0);
 
+  const gridSize = useMemo<GridSize | null>(
+    () => (hasMeasured ? { w: Math.floor(width / 2), h: height } : null),
+    [hasMeasured, width, height],
+  );
+
   const tick = useCallback(() => {
     const engine = engineRef.current;
     if (engine !== null) {
@@ -59,13 +64,13 @@ export function useEngine(patternGeneration?: IGrid) {
 
   const movePlacement = useCallback(
     (dx: number, dy: number) => {
-      if (patternGeneration === undefined) return;
+      if (patternGeneration === undefined || gridSize === null) return;
 
-      const size = patternGeneration.gridSize;
+      const innerSize = patternGeneration.gridSize;
       // The engine rejects a pattern that would extend past the grid, and
       // silently accepts negative offsets, so clamp to the valid range here.
-      const newOffsetX = clamp(offsetX + dx, 0, width - size.w);
-      const newOffsetY = clamp(offsetY + dy, 0, height - size.h);
+      const newOffsetX = clamp(offsetX + dx, 0, gridSize.w - innerSize.w);
+      const newOffsetY = clamp(offsetY + dy, 0, gridSize.h - innerSize.h);
 
       if (newOffsetX !== offsetX) {
         setOffsetX(newOffsetX);
@@ -74,7 +79,7 @@ export function useEngine(patternGeneration?: IGrid) {
         setOffsetY(newOffsetY);
       }
     },
-    [height, offsetX, offsetY, patternGeneration, width],
+    [gridSize, offsetX, offsetY, patternGeneration],
   );
 
   useInput((input, key) => {
@@ -98,12 +103,7 @@ export function useEngine(patternGeneration?: IGrid) {
   });
 
   useEffect(() => {
-    if (!hasMeasured) return;
-
-    const gridSize = {
-      w: width,
-      h: height,
-    };
+    if (gridSize === null) return;
 
     let patternProps;
 
@@ -125,21 +125,14 @@ export function useEngine(patternGeneration?: IGrid) {
     });
 
     setSnapshot(engineRef.current.presentGeneration);
-  }, [
-    hasMeasured,
-    width,
-    height,
-    patternGeneration,
-    gridMode,
-    offsetX,
-    offsetY,
-  ]);
+  }, [gridSize, patternGeneration, gridMode, offsetX, offsetY]);
 
   return useMemo(
     () => ({
+      gridSize,
       snapshot,
       boxRef,
     }),
-    [snapshot],
+    [gridSize, snapshot],
   );
 }

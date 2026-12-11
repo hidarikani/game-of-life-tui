@@ -8,9 +8,10 @@ import { useAppDispatch } from "../../store/hooks.ts";
 import { Game } from "../game/game.tsx";
 import { PatternWizard } from "../patternWizard/wizard/patternWizard.tsx";
 import { KEY_QUIT, KEY_WIZARD, VIEWS } from "./constants.ts";
+import { genErrUnknownView } from "./messages.ts";
 import type { View } from "./types.ts";
 
-export function App() {
+export function Layout() {
   const [view, setView] = useState<View>(VIEWS.GAME);
 
   const dispatch = useAppDispatch();
@@ -54,16 +55,30 @@ export function App() {
     [dispatch],
   );
 
+  let content;
+
+  switch (view) {
+    case VIEWS.GAME:
+      content = <Game />;
+      break;
+
+    case VIEWS.PATTERN_WIZARD:
+      content = (
+        <PatternWizard
+          onCancel={handlePatternWizardCancel}
+          onSubmit={handlePatternWizardSubmit}
+        />
+      );
+      break;
+
+    default:
+      throw new Error(genErrUnknownView(view));
+  }
+
   return (
     <>
       <Box width={columns} height={rows} overflow="hidden">
-        {view === VIEWS.GAME && <Game />}
-        {view === VIEWS.PATTERN_WIZARD && (
-          <PatternWizard
-            onCancel={handlePatternWizardCancel}
-            onSubmit={handlePatternWizardSubmit}
-          />
-        )}
+        {content}
       </Box>
     </>
   );

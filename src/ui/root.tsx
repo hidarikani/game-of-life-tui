@@ -1,15 +1,14 @@
-import type { Instance } from "ink";
-
 import { StrictMode } from "react";
-import { Provider } from "react-redux";
-import { render } from "ink";
 
-import { store } from "../store/store.ts";
-import { App } from "./layout/layout.tsx";
+import { render, type Instance } from "ink";
+import { Provider } from "react-redux";
+
 import { PatternProvider } from "../context/pattern/pattern.tsx";
+import { store } from "../store/store.ts";
+import { Layout } from "./layout/layout.tsx";
 
 export function Root() {
-  return <App />;
+  return <Layout />;
 }
 
 /**
@@ -17,13 +16,13 @@ export function Root() {
  */
 export function renderRoot(): Instance {
   return render(
-    (<StrictMode>
+    <StrictMode>
       <Provider store={store}>
         <PatternProvider>
           <Root />
         </PatternProvider>
       </Provider>
-    </StrictMode>),
+    </StrictMode>,
     {
       alternateScreen: true,
     },

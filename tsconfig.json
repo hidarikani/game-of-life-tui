@@ -100,5 +100,5 @@
   // Files in this project. Config files outside src (vite.config.ts,
   // eslint.config.ts) aren't covered: list them under projectService's
   // allowDefaultProject or add a separate tsconfig.node.json for them.
-  "include": ["src"]
+  "include": ["mod.ts", "src"]
 }

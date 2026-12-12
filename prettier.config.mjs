@@ -10,6 +10,8 @@ const config = {
 
   // Groups separated by "" get a blank line between them.
   importOrder: [
+    "<TYPES>", // every `import type ...`, in one block at the top
+    "",
     "<BUILTIN_MODULES>", // node:fs, node:path, ...
     "",
     "^react$",

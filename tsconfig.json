@@ -18,14 +18,14 @@
     // DOM in newer TS versions; harmless to keep).
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
 
-    // Native ESM semantics (import.meta, top-level await). "bundler" resolution
-    // requires ES2015+. Alternative for Vite: "preserve" (TS 5.4+), which implies
-    // bundler resolution and models what a bundler does more closely.
-    "module": "ESNext",
-
-    // Resolve like Vite/esbuild: honors package.json "exports"/"imports", and
-    // relative imports don't need file extensions (unlike "nodenext").
-    "moduleResolution": "bundler",
+    // Model Node's own module system. With package.json "type": "module" every
+    // .ts/.tsx file is ESM (import.meta, top-level await). Implies
+    // "moduleResolution": "nodenext": honors package.json "exports"/"imports",
+    // and relative imports MUST spell out the file extension (./grid.tsx, not
+    // ./grid), exactly as native Node ESM and Deno require. JSON imports need
+    // `with { type: "json" }`.
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
 
     // Treat every non-.d.ts file as a module, even one with no import/export,
     // so top-level names don't leak into a shared global script scope.

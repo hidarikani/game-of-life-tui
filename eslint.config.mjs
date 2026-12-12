@@ -71,13 +71,6 @@ export default defineConfig([
     ],
   },
 
-  // Vite Fast Refresh: files must only export components for HMR to work.
-  // {
-  //   name: "app/vite-hmr",
-  //   files: TS_FILES,
-  //   extends: [reactRefresh.configs.vite()],
-  // },
-
   // Redux Toolkit (optional): enforce the typed hooks from your store module.
   {
     name: "app/redux",

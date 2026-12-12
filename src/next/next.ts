@@ -4,18 +4,23 @@
  * Remove after backporting
  */
 
-import {
-  type CellKey,
-  Engine,
-  Grid,
-  type IGrid,
-  type LiveCells,
-  pointToCellKey,
-} from "@cell-auto/game-of-life-engine";
-import type { IEngineNext, IGridNext } from "./types.ts";
 import type { EmptyCallback } from "../types.ts";
+import type { IEngineNext, IGridNext } from "./types.ts";
+import type { CellKey, IGrid, LiveCells } from "@cell-auto/game-of-life-engine";
+
+import { Engine, Grid, pointToCellKey } from "@cell-auto/game-of-life-engine";
+
 import { KEY_SEPARATOR } from "./constants.ts";
 import { comparePoints } from "./helpers.ts";
+
+/**
+ * Not exported from the package root, and its package.json "exports" map
+ * blocks deep imports, so it's reached via a relative path into node_modules.
+ * TS picks up types from the sibling geometry.ts; the runtime loads the
+ * prebuilt geometry.js.
+ * @deprecated remove once exported from @cell-auto/game-of-life-engine
+ */
+export { gridContainsGrid } from "../../node_modules/@cell-auto/game-of-life-engine/src/geometry/geometry.js";
 
 /**
  * @deprecated use implementation from @cell-auto/game-of-life-engine
@@ -40,12 +45,10 @@ export class EngineNext extends Engine implements IEngineNext {
 
 export class GridNext extends Grid implements IGridNext {
   static fromGrid = (grid: IGrid): GridNext => {
-    const cellKeys: CellKey[] = grid.liveCells.map((cell) =>
-      `${cell.x},${cell.y}` as const
+    const cellKeys: CellKey[] = grid.liveCells.map(
+      (cell) => `${cell.x},${cell.y}` as const,
     );
-    const liveCells: LiveCells = new Set(
-      cellKeys,
-    );
+    const liveCells: LiveCells = new Set(cellKeys);
     return new GridNext({
       gridSize: grid.gridSize,
       liveCells,
@@ -54,12 +57,10 @@ export class GridNext extends Grid implements IGridNext {
   };
 
   clone = (): IGridNext => {
-    const cellKeys: CellKey[] = this.liveCells.map((cell) =>
-      `${cell.x},${cell.y}` as const
+    const cellKeys: CellKey[] = this.liveCells.map(
+      (cell) => `${cell.x},${cell.y}` as const,
     );
-    const liveCells: LiveCells = new Set(
-      cellKeys,
-    );
+    const liveCells: LiveCells = new Set(cellKeys);
 
     return new GridNext({
       gridSize: this.gridSize,
@@ -74,9 +75,9 @@ export class GridNext extends Grid implements IGridNext {
    */
   serialize = (): string => {
     // TODO consider caching
-    return this.liveCells.toSorted(comparePoints).map((point) =>
-      pointToCellKey(point)
-    )
+    return this.liveCells
+      .toSorted(comparePoints)
+      .map((point) => pointToCellKey(point))
       .join(KEY_SEPARATOR);
   };
 }

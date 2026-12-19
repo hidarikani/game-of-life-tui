@@ -1,75 +1,74 @@
-import {
-  GRID_MODES,
-  type GridMode,
-  type Point,
-} from "@cell-auto/game-of-life-engine";
-import type { FirstGenerationState } from "./types.ts";
+import type { WorldSnapshot } from "../../next/next.ts";
+import type { SliceState, WorldSnapshotPrepared } from "./types.ts";
+import type { GridMode } from "@cell-auto/game-of-life-engine";
 
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { checkLiveCellsEqual } from "../../next/helpers.ts";
-import { ORIGIN } from "../../next/constants.ts";
+import { GRID_MODES } from "@cell-auto/game-of-life-engine";
+import { createSelector, createSlice } from "@reduxjs/toolkit";
+
+import { checkGridSizeEqual, checkLiveCellsEqual } from "../../next/helpers.ts";
 import { SLICE_NAME } from "./messages.ts";
-import { required } from "../shared.ts";
 
-const initialState: FirstGenerationState = {
-  liveCells: [],
-  patternKey: null,
-  patternOffset: ORIGIN,
-  patternGeneration: 0,
-  gridMode: GRID_MODES.FINITE,
+const initialState: SliceState = {
+  worldSnapshot: null,
+  gridMode: GRID_MODES.TOROIDAL,
 };
 
 export const generalSlice = createSlice({
   name: SLICE_NAME,
   initialState,
-  reducers: {
-    setLiveCells: (state, { payload }: PayloadAction<Point[]>) => {
-      if (!checkLiveCellsEqual(state.liveCells, payload)) {
-        state.liveCells = payload;
-      }
-    },
-    setPatternKey: (state, { payload }: PayloadAction<string>) => {
-      state.patternKey = payload;
-    },
+  reducers: (create) => ({
+    dispatchWorldSnapshot: create.preparedReducer(
+      (snapshot: WorldSnapshot) => {
+        const prepared: WorldSnapshotPrepared = {
+          payload: {
+            liveCells: [...snapshot.liveCells],
+            gridSize: snapshot.gridSize,
+          },
+        };
+        return prepared;
+      },
+      (state, action) => {
+        if (state.worldSnapshot === null) {
+          state.worldSnapshot = action.payload;
+        } else {
+          const gridSizeEqual = checkGridSizeEqual(
+            state.worldSnapshot.gridSize,
+            action.payload.gridSize,
+          );
 
-    setPatternOffset: (state, { payload }: PayloadAction<Point>) => {
-      if (
-        state.patternOffset.x !== payload.x ||
-        state.patternOffset.y !== payload.y
-      ) {
-        state.patternOffset = payload;
-      }
-    },
-    setPatternGeneration: (state, { payload }: PayloadAction<number>) => {
-      state.patternGeneration = payload;
-    },
-    setGridMode: (state, { payload }: PayloadAction<GridMode>) => {
-      state.gridMode = payload;
-    },
-    reset: () => initialState,
-  },
+          const liveCellsEqual = checkLiveCellsEqual(
+            state.worldSnapshot.liveCells,
+            action.payload.liveCells,
+          );
+
+          if (gridSizeEqual && liveCellsEqual) return;
+
+          state.worldSnapshot = action.payload;
+        }
+      },
+    ),
+    dispatchGridMode: create.reducer<GridMode>((state, action) => {
+      state.gridMode = action.payload;
+    }),
+  }),
   selectors: {
-    selectLiveCells: (state) => state.liveCells,
-    selectPatternKey: (state) => required(state.patternKey, SLICE_NAME),
-    selectPatternOffset: (state) => required(state.patternOffset, SLICE_NAME),
-    selectPatternGeneration: (state) =>
-      required(state.patternGeneration, SLICE_NAME),
-    selectGridMode: (state) => required(state.gridMode, SLICE_NAME),
+    selectWorldSnapshot: (state) => state.worldSnapshot,
+    selectGridMode: (state) => state.gridMode,
   },
 });
 
-export const {
-  setLiveCells,
-  setPatternKey,
-  setPatternOffset,
-  setPatternGeneration,
-  setGridMode,
-  reset,
-} = generalSlice.actions;
-export const {
-  selectLiveCells,
-  selectPatternKey,
-  selectPatternOffset,
-  selectPatternGeneration,
-  selectGridMode,
-} = generalSlice.selectors;
+export const { dispatchWorldSnapshot, dispatchGridMode } = generalSlice.actions;
+export const { selectGridMode } = generalSlice.selectors;
+const { selectWorldSnapshot } = generalSlice.selectors;
+
+export const selectWorldSnapshotSet = createSelector(
+  [selectWorldSnapshot],
+  (worldSnapshot) => {
+    if (worldSnapshot === null) return null;
+
+    return {
+      liveCells: new Set(worldSnapshot.liveCells),
+      gridSize: worldSnapshot.gridSize,
+    };
+  },
+);

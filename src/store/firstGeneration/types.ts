@@ -1,9 +1,22 @@
-import type { GridMode, Point } from "@cell-auto/game-of-life-engine";
+import type {
+  CellKey,
+  GridMode,
+  GridSize,
+} from "@cell-auto/game-of-life-engine";
 
-export interface FirstGenerationState {
-  liveCells: Point[];
-  patternKey: string | null;
-  patternOffset: Point;
-  patternGeneration: number;
+export interface SerializableWorldSnapshot {
+  gridSize: GridSize;
+  /**
+   * Avoiding a Set because it isn't serializable
+   */
+  liveCells: CellKey[];
+}
+
+export interface WorldSnapshotPrepared {
+  payload: SerializableWorldSnapshot;
+}
+
+export interface SliceState {
+  worldSnapshot: SerializableWorldSnapshot | null;
   gridMode: GridMode;
 }

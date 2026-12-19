@@ -1,20 +1,17 @@
+import type { View } from "./types.ts";
+
 import { useCallback, useState } from "react";
 
-import type { IGrid } from "@cell-auto/game-of-life-engine";
 import { Box, useApp, useInput, useWindowSize } from "ink";
 
-import { setLiveCells } from "../../store/firstGeneration/firstGenerationSlice.ts";
-import { useAppDispatch } from "../../store/hooks.ts";
 import { Game } from "../game/game.tsx";
 import { PatternWizard } from "../patternWizard/wizard/patternWizard.tsx";
 import { KEY_QUIT, KEY_WIZARD, VIEWS } from "./constants.ts";
 import { genErrUnknownView } from "./messages.ts";
-import type { View } from "./types.ts";
 
 export function Layout() {
   const [view, setView] = useState<View>(VIEWS.GAME);
 
-  const dispatch = useAppDispatch();
   const { exit } = useApp();
 
   const { columns, rows } = useWindowSize();
@@ -46,14 +43,9 @@ export function Layout() {
     setView(VIEWS.GAME);
   }, []);
 
-  const handlePatternWizardSubmit = useCallback(
-    (grid: IGrid) => {
-      const liveCells = grid.liveCells;
-      dispatch(setLiveCells([...liveCells]));
-      setView(VIEWS.GAME);
-    },
-    [dispatch],
-  );
+  const handlePatternWizardSubmit = useCallback(() => {
+    setView(VIEWS.GAME);
+  }, []);
 
   let content;
 

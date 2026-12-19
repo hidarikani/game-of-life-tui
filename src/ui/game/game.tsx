@@ -8,7 +8,7 @@ import { Heading } from "../heading/heading.tsx";
 import { Hints } from "../hints/hints.tsx";
 import { GAP, PADDING } from "../layout/constants.ts";
 import { CYCLE_FOCUS_HINT, QUIT_APP_HINT } from "../layout/messages.ts";
-import { Grid } from "./grid/grid.tsx";
+import { Grid } from "../grid/grid.tsx";
 import {
   ADD_PATTERN_HINT,
   DESCRIPTION,

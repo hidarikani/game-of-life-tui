@@ -6,7 +6,12 @@
 
 import type { EmptyCallback } from "../types.ts";
 import type { IEngineNext, IGridNext } from "./types.ts";
-import type { CellKey, IGrid, LiveCells } from "@cell-auto/game-of-life-engine";
+import type {
+  CellKey,
+  GridSize,
+  IGrid,
+  LiveCells,
+} from "@cell-auto/game-of-life-engine";
 
 import { Engine, Grid, pointToCellKey } from "@cell-auto/game-of-life-engine";
 
@@ -43,6 +48,9 @@ export class EngineNext extends Engine implements IEngineNext {
   };
 }
 
+/**
+ * @deprecated use implementation from @cell-auto/game-of-life-engine
+ */
 export class GridNext extends Grid implements IGridNext {
   static fromGrid = (grid: IGrid): GridNext => {
     const cellKeys: CellKey[] = grid.liveCells.map(
@@ -56,6 +64,10 @@ export class GridNext extends Grid implements IGridNext {
     });
   };
 
+  /**
+   * An alternative to `clone` could be `writeGrid`
+   * that returns a new instance instead of mutating this
+   */
   clone = (): IGridNext => {
     const cellKeys: CellKey[] = this.liveCells.map(
       (cell) => `${cell.x},${cell.y}` as const,
@@ -80,4 +92,12 @@ export class GridNext extends Grid implements IGridNext {
       .map((point) => pointToCellKey(point))
       .join(KEY_SEPARATOR);
   };
+}
+
+/**
+ * @deprecated use implementation from @cell-auto/game-of-life-engine
+ */
+export interface WorldSnapshot {
+  gridSize: GridSize;
+  liveCells: LiveCells;
 }

@@ -1,20 +1,17 @@
+import type { Props } from "./types.ts";
+
 import { useCallback } from "react";
 
 import { Box, Text } from "ink";
 
-import { useEngine } from "../../../../context/engine/engine.tsx";
 import { Description } from "../../../description/description.tsx";
-import { Empty } from "../../../empty/empty.tsx";
 import { Heading } from "../../../heading/heading.tsx";
 import { Hints } from "../../../hints/hints.tsx";
 import { GAP } from "../../../layout/constants.ts";
-import {
-  CYCLE_FOCUS_HINT,
-  QUIT_APP_HINT,
-  UNMEASURED,
-} from "../../../layout/messages.ts";
+import { CYCLE_FOCUS_HINT, QUIT_APP_HINT } from "../../../layout/messages.ts";
 import { Button } from "../../button/Button.tsx";
 import { CANCEL, HEADING as WIZARD_HEADING } from "../../wizard/messages.ts";
+import { Grid } from "./grid/grid.tsx";
 import {
   INSTRUCTIONS,
   OFFSET_HINT,
@@ -22,13 +19,8 @@ import {
   HEADING as STEP_HEADING,
   SUBMIT,
 } from "./messages.ts";
-import type { Props } from "./types.ts";
 
-export function PlacePattern({ grid, onCancel, onSubmit }: Props) {
-  const { snapshot } = useEngine(grid);
-
-  const isSnapshotReady = snapshot !== null;
-
+export function PlacePattern({ grid, onCancel }: Props) {
   const heading = `${WIZARD_HEADING} / ${STEP_HEADING}`;
 
   const handleCancel = useCallback(() => {
@@ -36,16 +28,8 @@ export function PlacePattern({ grid, onCancel, onSubmit }: Props) {
   }, [onCancel]);
 
   const handleSubmit = useCallback(() => {
-    if (!isSnapshotReady) return;
-
-    onSubmit(snapshot);
-  }, [isSnapshotReady, onSubmit, snapshot]);
-
-  let content = <Empty>{UNMEASURED}</Empty>;
-
-  if (snapshot !== null) {
-    content = <Text wrap="truncate">{snapshot.toString()}</Text>;
-  }
+    // do nothinbg
+  }, []);
 
   return (
     <Box height="100%" flexDirection="column" gap={GAP}>
@@ -53,14 +37,12 @@ export function PlacePattern({ grid, onCancel, onSubmit }: Props) {
         <Heading message={heading} />
         <Description>{INSTRUCTIONS}</Description>
       </Box>
-      <Box flexGrow={1}>{content}</Box>
+      <Box flexGrow={1}>
+        <Grid local={grid} />
+      </Box>
       <Box gap={GAP} alignItems="center">
         <Button label={CANCEL} onPress={handleCancel}></Button>
-        <Button
-          label={SUBMIT}
-          onPress={handleSubmit}
-          isDisabled={!isSnapshotReady}
-        ></Button>
+        <Button label={SUBMIT} onPress={handleSubmit}></Button>
         <Hints>
           {QUIT_APP_HINT}
           {CYCLE_FOCUS_HINT}

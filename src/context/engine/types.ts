@@ -1,14 +1,12 @@
-import type { ReactNode } from "react";
-
+import type { IGridNext } from "../../next/types.ts";
+import type { EmptyCallback } from "../../types.ts";
 import type {
   GridMode,
   GridSize,
   IGrid,
   Point,
 } from "@cell-auto/game-of-life-engine";
-
-import type { IGridNext } from "../../next/types.ts";
-import type { EmptyCallback } from "../../types.ts";
+import type { ReactNode } from "react";
 
 export interface PatternProps {
   patternOffset: Point;
@@ -33,4 +31,12 @@ export interface EngineStoreProviderProps {
 
 export interface EngineProviderProps {
   children: ReactNode;
+}
+
+export interface UseEngineProps {
+  world?: IGridNext;
+}
+
+export interface UseGridStackProps {
+  local: IGrid;
 }

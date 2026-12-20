@@ -24,23 +24,27 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
   const [offsetY, setOffsetY] = useState<number>(0);
   const worldSnapshot = useAppSelector(selectWorldSnapshotSet);
 
-  const worldSize = useMemo(() => {
-    if (worldSnapshot === null) {
-      return { w: width, h: height };
-    } else {
-      return { w: worldSnapshot.gridSize.w, h: worldSnapshot.gridSize.h };
-    }
-  }, [height, width, worldSnapshot]);
-  const localSize = local.gridSize;
-
-  const boxSize = useMemo<GridSize | null>(
+  const boundSize = useMemo<GridSize | null>(
     () => (hasMeasured ? { w: Math.floor(width / 2), h: height } : null),
     [hasMeasured, width, height],
   );
 
+  const worldSize = useMemo<GridSize | null>(() => {
+    if (worldSnapshot === null) {
+      if (boundSize === null) {
+        return null;
+      } else {
+        return boundSize;
+      }
+    } else {
+      return worldSnapshot.gridSize;
+    }
+  }, [boundSize, worldSnapshot]);
+  const localSize = local.gridSize;
+
   const issues: GridNestingIssue[] = useMemo(() => {
     const nestingValidation = safeParse(GridNestingSchema, {
-      boxSize,
+      boxSize: boundSize,
       worldSize,
       localSize,
     });
@@ -50,17 +54,17 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
     } else {
       return nestingValidation.issues;
     }
-  }, [boxSize, localSize, worldSize]);
+  }, [boundSize, localSize, worldSize]);
 
   const movePlacement = useCallback(
     (dx: number, dy: number) => {
-      if (local === undefined || boxSize === null) return;
+      if (local === undefined || boundSize === null) return;
 
       const localSize = local.gridSize;
       // The engine rejects a pattern that would extend past the grid, and
       // silently accepts negative offsets, so clamp to the valid range here.
-      const newOffsetX = clamp(offsetX + dx, 0, boxSize.w - localSize.w);
-      const newOffsetY = clamp(offsetY + dy, 0, boxSize.h - localSize.h);
+      const newOffsetX = clamp(offsetX + dx, 0, boundSize.w - localSize.w);
+      const newOffsetY = clamp(offsetY + dy, 0, boundSize.h - localSize.h);
 
       if (newOffsetX !== offsetX) {
         setOffsetX(newOffsetX);
@@ -69,7 +73,7 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
         setOffsetY(newOffsetY);
       }
     },
-    [boxSize, offsetX, offsetY, local],
+    [boundSize, offsetX, offsetY, local],
   );
 
   useInput((input, key) => {
@@ -82,7 +86,7 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
   });
 
   const snapshot: IGrid | null = useMemo(() => {
-    if (worldSnapshot === null || issues?.length > 0) {
+    if (boundSize === null || worldSize === null || issues.length > 0) {
       return null;
     }
 
@@ -91,13 +95,27 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
       y: offsetY,
     };
 
-    const world = new Grid(worldSnapshot);
+    let world;
+
+    if (worldSnapshot === null) {
+      world = new Grid({ gridSize: worldSize });
+    } else {
+      world = new Grid(worldSnapshot);
+    }
 
     world.writeGrid({ inner: local, offset });
     // Returning a mutated input prop is a bad design decision
     // writeGrid should return a new grid
     return world;
-  }, [issues?.length, offsetX, offsetY, worldSnapshot, local]);
+  }, [
+    boundSize,
+    worldSize,
+    issues.length,
+    offsetX,
+    offsetY,
+    worldSnapshot,
+    local,
+  ]);
 
   return useMemo(
     () => ({

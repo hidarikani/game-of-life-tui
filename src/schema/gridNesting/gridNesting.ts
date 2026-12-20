@@ -10,7 +10,7 @@ export const GridNestingSchema = v.pipe(
   v.strictObject({
     boxSize: gridSize(),
     worldSize: gridSize(),
-    localSize: v.optional(gridSize()),
+    localSize: gridSize(),
   }),
   v.rawCheck(({ dataset, addIssue }) => {
     if (!dataset.typed) return;
@@ -31,13 +31,11 @@ export const GridNestingSchema = v.pipe(
     const world = gridContainsGrid({ outer: boxSize, inner: worldSize });
     if (!world.valid) fail("worldSize", worldSize, world.message);
 
-    if (localSize) {
-      const local = gridContainsGrid({ outer: worldSize, inner: localSize });
-      if (!local.valid) fail("localSize", localSize, local.message);
-    }
+    const local = gridContainsGrid({ outer: worldSize, inner: localSize });
+    if (!local.valid) fail("localSize", localSize, local.message);
   }),
 ) satisfies v.GenericSchema<{
   boxSize: GridSize;
   worldSize: GridSize;
-  localSize?: GridSize;
+  localSize: GridSize;
 }>;

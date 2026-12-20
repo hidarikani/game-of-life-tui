@@ -1,15 +1,29 @@
 /* eslint-disable */
-import * as v from "valibot";
-import { assertEquals, assertObjectMatch, assertThrows } from "@std/assert";
-import { describe, it } from "@std/testing/bdd";
+import type { NonInteractiveArgs } from "./types.ts";
+
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
 import { MIN_GRID_SIZE } from "@cell-auto/game-of-life-engine";
+import * as v from "valibot";
 
 import { genErrPatternNotFound } from "../../../messages.ts";
 import { MIN_GENERATIONS, PATTERN_KEYS } from "../../../next/constants.ts";
 import { CLI_ARGS } from "../../constants.ts";
-import { ArgSchema } from "./args.ts";
-import type { NonInteractiveArgs } from "./types.ts";
 import { LONG_ARG_PREFIX } from "../constants.ts";
+import { ArgSchema } from "./args.ts";
+
+/** Asserts that `fn` throws a `ValiError` whose message includes `msgIncludes`. */
+const assertThrowsValiError = (fn: () => unknown, msgIncludes: string) => {
+  assert.throws(fn, (err) => {
+    assert.ok(err instanceof v.ValiError, "expected a ValiError");
+    assert.ok(
+      err.message.includes(msgIncludes),
+      `expected message to include ${JSON.stringify(msgIncludes)}, got ${JSON.stringify(err.message)}`,
+    );
+    return true;
+  });
+};
 
 describe("argSchema", () => {
   describe(`${LONG_ARG_PREFIX}${CLI_ARGS.INTERACTIVE} is "true"`, () => {
@@ -19,54 +33,50 @@ describe("argSchema", () => {
           [CLI_ARGS.INTERACTIVE]: "true",
           [CLI_ARGS.PATTERN]: PATTERN_KEYS.PULSAR,
         });
-        assertEquals(result[CLI_ARGS.PATTERN].key, PATTERN_KEYS.PULSAR);
+        assert.strictEqual(result[CLI_ARGS.PATTERN].key, PATTERN_KEYS.PULSAR);
       });
 
       it(`rejects an unknown ${CLI_ARGS.PATTERN}`, () => {
-        assertThrows(
+        assertThrowsValiError(
           () =>
             v.parse(ArgSchema, {
               [CLI_ARGS.INTERACTIVE]: "true",
               [CLI_ARGS.PATTERN]: "no-such",
             }),
-          v.ValiError,
           genErrPatternNotFound("no-such"),
         );
       });
     });
 
     it(`rejects ${CLI_ARGS.GRID_WIDTH}`, () => {
-      assertThrows(
+      assertThrowsValiError(
         () =>
           v.parse(ArgSchema, {
             [CLI_ARGS.INTERACTIVE]: "true",
             [CLI_ARGS.GRID_WIDTH]: MIN_GRID_SIZE + 1,
           }),
-        v.ValiError,
         `Invalid key: Expected never but received "${CLI_ARGS.GRID_WIDTH}"`,
       );
     });
 
     it(`rejects ${CLI_ARGS.GRID_HEIGHT}`, () => {
-      assertThrows(
+      assertThrowsValiError(
         () =>
           v.parse(ArgSchema, {
             [CLI_ARGS.INTERACTIVE]: "true",
             [CLI_ARGS.GRID_HEIGHT]: MIN_GRID_SIZE + 1,
           }),
-        v.ValiError,
         `Invalid key: Expected never but received "${CLI_ARGS.GRID_HEIGHT}"`,
       );
     });
 
     it(`rejects ${CLI_ARGS.GENERATIONS}`, () => {
-      assertThrows(
+      assertThrowsValiError(
         () =>
           v.parse(ArgSchema, {
             [CLI_ARGS.INTERACTIVE]: "true",
             [CLI_ARGS.GENERATIONS]: MIN_GENERATIONS + 1,
           }),
-        v.ValiError,
         `Invalid key: Expected never but received "${CLI_ARGS.GENERATIONS}"`,
       );
     });
@@ -80,8 +90,8 @@ describe("argSchema", () => {
           [CLI_ARGS.GRID_WIDTH]: `${MIN_GRID_SIZE}`,
           [CLI_ARGS.GRID_HEIGHT]: `${MIN_GRID_SIZE}`,
         }) as NonInteractiveArgs;
-        assertEquals(result[CLI_ARGS.GRID_WIDTH], MIN_GRID_SIZE);
-        assertEquals(result[CLI_ARGS.GRID_HEIGHT], MIN_GRID_SIZE);
+        assert.strictEqual(result[CLI_ARGS.GRID_WIDTH], MIN_GRID_SIZE);
+        assert.strictEqual(result[CLI_ARGS.GRID_HEIGHT], MIN_GRID_SIZE);
       });
 
       it(`accepts valid values`, () => {
@@ -90,13 +100,13 @@ describe("argSchema", () => {
           [CLI_ARGS.GRID_WIDTH]: "10",
           [CLI_ARGS.GRID_HEIGHT]: "20",
         });
-        assertObjectMatch(result, {
+        assert.partialDeepStrictEqual(result, {
           [CLI_ARGS.INTERACTIVE]: false,
           [CLI_ARGS.GRID_WIDTH]: 10,
           [CLI_ARGS.GRID_HEIGHT]: 20,
           [CLI_ARGS.GENERATIONS]: MIN_GENERATIONS,
         });
-        assertEquals(result[CLI_ARGS.PATTERN].key, PATTERN_KEYS.PULSAR);
+        assert.strictEqual(result[CLI_ARGS.PATTERN].key, PATTERN_KEYS.PULSAR);
       });
 
       it("trims surrounding whitespace before coercing to a number", () => {
@@ -105,32 +115,30 @@ describe("argSchema", () => {
           [CLI_ARGS.GRID_WIDTH]: ` ${MIN_GRID_SIZE} `,
           [CLI_ARGS.GRID_HEIGHT]: ` ${MIN_GRID_SIZE} `,
         }) as NonInteractiveArgs;
-        assertEquals(result[CLI_ARGS.GRID_WIDTH], MIN_GRID_SIZE);
-        assertEquals(result[CLI_ARGS.GRID_HEIGHT], MIN_GRID_SIZE);
+        assert.strictEqual(result[CLI_ARGS.GRID_WIDTH], MIN_GRID_SIZE);
+        assert.strictEqual(result[CLI_ARGS.GRID_HEIGHT], MIN_GRID_SIZE);
       });
 
       describe(`${LONG_ARG_PREFIX}${CLI_ARGS.GRID_WIDTH}`, () => {
         it(`rejects missing`, () => {
-          assertThrows(
+          assertThrowsValiError(
             () =>
               v.parse(ArgSchema, {
                 [CLI_ARGS.INTERACTIVE]: "false",
                 [CLI_ARGS.GRID_HEIGHT]: "10",
               }),
-            v.ValiError,
             `Invalid key: Expected "${CLI_ARGS.GRID_WIDTH}" but received undefined`,
           );
         });
 
         it("rejects below the minimum", () => {
-          assertThrows(
+          assertThrowsValiError(
             () =>
               v.parse(ArgSchema, {
                 [CLI_ARGS.INTERACTIVE]: "false",
                 [CLI_ARGS.GRID_WIDTH]: `${MIN_GRID_SIZE - 1}`,
                 [CLI_ARGS.GRID_HEIGHT]: "10",
               }),
-            v.ValiError,
             `Invalid value: Expected >=${MIN_GRID_SIZE} but received ${
               MIN_GRID_SIZE - 1
             }`,
@@ -138,14 +146,13 @@ describe("argSchema", () => {
         });
 
         it("rejects non-integer", () => {
-          assertThrows(
+          assertThrowsValiError(
             () =>
               v.parse(ArgSchema, {
                 [CLI_ARGS.INTERACTIVE]: "false",
                 [CLI_ARGS.GRID_WIDTH]: "10.5",
                 [CLI_ARGS.GRID_HEIGHT]: "10",
               }),
-            v.ValiError,
             "Invalid integer: Received 10.5",
           );
         });
@@ -153,25 +160,23 @@ describe("argSchema", () => {
 
       describe(`${LONG_ARG_PREFIX}${CLI_ARGS.GRID_HEIGHT}`, () => {
         it("rejects a missing", () => {
-          assertThrows(
+          assertThrowsValiError(
             () =>
               v.parse(ArgSchema, {
                 [CLI_ARGS.INTERACTIVE]: "false",
                 [CLI_ARGS.GRID_WIDTH]: "10",
               }),
-            v.ValiError,
             `Invalid key: Expected "${CLI_ARGS.GRID_HEIGHT}" but received undefined`,
           );
         });
         it("rejects below the minimum", () => {
-          assertThrows(
+          assertThrowsValiError(
             () =>
               v.parse(ArgSchema, {
                 [CLI_ARGS.INTERACTIVE]: "false",
                 [CLI_ARGS.GRID_WIDTH]: "10",
                 [CLI_ARGS.GRID_HEIGHT]: `${MIN_GRID_SIZE - 1}`,
               }),
-            v.ValiError,
             `Invalid value: Expected >=${MIN_GRID_SIZE} but received ${
               MIN_GRID_SIZE - 1
             }`,
@@ -179,14 +184,13 @@ describe("argSchema", () => {
         });
 
         it("rejects a non-numeric", () => {
-          assertThrows(
+          assertThrowsValiError(
             () =>
               v.parse(ArgSchema, {
                 [CLI_ARGS.INTERACTIVE]: "false",
                 [CLI_ARGS.GRID_WIDTH]: "10",
                 [CLI_ARGS.GRID_HEIGHT]: "abc",
               }),
-            v.ValiError,
             "Invalid number: Received NaN",
           );
         });
@@ -201,11 +205,11 @@ describe("argSchema", () => {
           [CLI_ARGS.GRID_HEIGHT]: "10",
           [CLI_ARGS.PATTERN]: PATTERN_KEYS.PULSAR,
         });
-        assertEquals(result[CLI_ARGS.PATTERN].key, PATTERN_KEYS.PULSAR);
+        assert.strictEqual(result[CLI_ARGS.PATTERN].key, PATTERN_KEYS.PULSAR);
       });
 
       it(`rejects an unknown ${CLI_ARGS.PATTERN}`, () => {
-        assertThrows(
+        assertThrowsValiError(
           () =>
             v.parse(ArgSchema, {
               [CLI_ARGS.INTERACTIVE]: "false",
@@ -213,7 +217,6 @@ describe("argSchema", () => {
               [CLI_ARGS.GRID_HEIGHT]: "10",
               [CLI_ARGS.PATTERN]: "no-such",
             }),
-          v.ValiError,
           genErrPatternNotFound("no-such"),
         );
       });
@@ -222,20 +225,18 @@ describe("argSchema", () => {
 
   describe(`${LONG_ARG_PREFIX}${CLI_ARGS.INTERACTIVE} discriminator`, () => {
     it(`rejects a missing ${CLI_ARGS.INTERACTIVE} key`, () => {
-      assertThrows(
+      assertThrowsValiError(
         () =>
           v.parse(ArgSchema, {
             [CLI_ARGS.PATTERN]: PATTERN_KEYS.PULSAR,
           }),
-        v.ValiError,
         `Invalid type: Expected ("true" | "false") but received undefined`,
       );
     });
 
     it(`rejects an unknown ${CLI_ARGS.INTERACTIVE} value`, () => {
-      assertThrows(
+      assertThrowsValiError(
         () => v.parse(ArgSchema, { [CLI_ARGS.INTERACTIVE]: "buz" }),
-        v.ValiError,
         `Invalid type: Expected ("true" | "false") but received "buz"`,
       );
     });
@@ -243,19 +244,18 @@ describe("argSchema", () => {
 
   describe("unknown keys", () => {
     it("rejects keys not defined on the interactive variant", () => {
-      assertThrows(
+      assertThrowsValiError(
         () =>
           v.parse(ArgSchema, {
             [CLI_ARGS.INTERACTIVE]: "true",
             extra: "nope",
           }),
-        v.ValiError,
         'Invalid key: Expected never but received "extra"',
       );
     });
 
     it("rejects keys not defined on the non-interactive variant", () => {
-      assertThrows(
+      assertThrowsValiError(
         () =>
           v.parse(ArgSchema, {
             [CLI_ARGS.INTERACTIVE]: "false",
@@ -263,7 +263,6 @@ describe("argSchema", () => {
             [CLI_ARGS.GRID_HEIGHT]: "10",
             extra: "nope",
           }),
-        v.ValiError,
         'Invalid key: Expected never but received "extra"',
       );
     });

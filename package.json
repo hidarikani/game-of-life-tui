@@ -9,8 +9,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "start:interactive": "tsx mod.ts --interactive=true --pattern=pulsar",
-    "start:non-interactive": "tsx mod.ts --interactive=false --pattern=pulsar --grid-width=17 --grid-height=17 --generations=3"
+    "test": "node --import tsx --test 'src/**/*.test.ts'",
+    "test:watch": "node --import tsx --test --watch 'src/**/*.test.ts'",
+    "start:interactive": "node --import tsx mod.ts --interactive=true --pattern=pulsar",
+    "start:non-interactive": "node --import tsx mod.ts --interactive=false --pattern=pulsar --grid-width=17 --grid-height=17 --generations=3",
+    "start:interactive:debug": "node --inspect-wait --import tsx mod.ts --interactive=true --pattern=pulsar"
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "^5.30.8",

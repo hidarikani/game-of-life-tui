@@ -1,4 +1,4 @@
-import type { WorldSnapshot } from "../../next/next.ts";
+import type { WorldSnapshot } from "../../next/types.ts";
 import type { SliceState, WorldSnapshotPrepared } from "./types.ts";
 import type { GridMode } from "@cell-auto/game-of-life-engine";
 

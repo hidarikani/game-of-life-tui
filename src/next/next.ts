@@ -5,13 +5,13 @@
  */
 
 import type { EmptyCallback } from "../types.ts";
-import type { IEngineNext, IGridNext } from "./types.ts";
 import type {
-  CellKey,
-  GridSize,
-  IGrid,
-  LiveCells,
-} from "@cell-auto/game-of-life-engine";
+  IEngineNext,
+  IGridNext,
+  LiveCellsNext,
+  WorldSnapshot,
+} from "./types.ts";
+import type { CellKey, IGrid, LiveCells } from "@cell-auto/game-of-life-engine";
 
 import { Engine, Grid, pointToCellKey } from "@cell-auto/game-of-life-engine";
 
@@ -92,12 +92,16 @@ export class GridNext extends Grid implements IGridNext {
       .map((point) => pointToCellKey(point))
       .join(KEY_SEPARATOR);
   };
-}
 
-/**
- * @deprecated use implementation from @cell-auto/game-of-life-engine
- */
-export interface WorldSnapshot {
-  gridSize: GridSize;
-  liveCells: LiveCells;
+  get liveCellSet(): LiveCellsNext {
+    const internal = this.liveCells;
+    return new Set(internal.map((point) => pointToCellKey(point)));
+  }
+
+  get snapshot(): WorldSnapshot {
+    return {
+      gridSize: this.gridSize,
+      liveCells: this.liveCellSet,
+    };
+  }
 }

@@ -5,5 +5,5 @@ export type MoveCallback = (grid: IGrid) => void;
 
 export interface Props {
   onMeasure?: MeasureCallback;
-  onMove?: MoveCallback;
+
 }

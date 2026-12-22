@@ -1,11 +1,11 @@
+import type { WorldSnapshot } from "../../../../next/types.ts";
+import type { EmptyCallback } from "../../../../types.ts";
 import type { IGrid } from "@cell-auto/game-of-life-engine";
 
-import type { EmptyCallback } from "../../../../types.ts";
-
-export type SubmitCallback = (grid: IGrid) => void;
+export type WorldSnapshotCallback = (worldSnapshot: WorldSnapshot) => void;
 
 export interface Props {
   grid: IGrid;
   onCancel: EmptyCallback;
-  onSubmit: SubmitCallback;
+  onSubmit: WorldSnapshotCallback;
 }

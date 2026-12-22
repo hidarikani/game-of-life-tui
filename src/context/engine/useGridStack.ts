@@ -1,14 +1,15 @@
+import type { IGridNext } from "../../next/types.ts";
 import type { GridNestingIssue } from "../../schema/gridNesting/types.ts";
 import type { UseGridStackProps } from "./types.ts";
-import type { GridSize, IGrid } from "@cell-auto/game-of-life-engine";
+import type { GridSize } from "@cell-auto/game-of-life-engine";
 import type { DOMElement } from "ink";
 
 import { useCallback, useMemo, useRef, useState } from "react";
 
-import { Grid } from "@cell-auto/game-of-life-engine";
 import { useBoxMetrics, useInput } from "ink";
 import { safeParse } from "valibot";
 
+import { GridNext } from "../../next/next.ts";
 import { GridNestingSchema } from "../../schema/gridNesting/gridNesting.ts";
 import { selectWorldSnapshotSet } from "../../store/firstGeneration/firstGenerationSlice.ts";
 import { useAppSelector } from "../../store/hooks.ts";
@@ -51,20 +52,19 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
 
     if (nestingValidation.success) {
       return [];
-    } else {
-      return nestingValidation.issues;
     }
+    return nestingValidation.issues;
   }, [boundSize, localSize, worldSize]);
 
   const movePlacement = useCallback(
     (dx: number, dy: number) => {
-      if (local === undefined || boundSize === null) return;
+      if (local === undefined || worldSize === null) return;
 
       const localSize = local.gridSize;
       // The engine rejects a pattern that would extend past the grid, and
       // silently accepts negative offsets, so clamp to the valid range here.
-      const newOffsetX = clamp(offsetX + dx, 0, boundSize.w - localSize.w);
-      const newOffsetY = clamp(offsetY + dy, 0, boundSize.h - localSize.h);
+      const newOffsetX = clamp(offsetX + dx, 0, worldSize.w - localSize.w);
+      const newOffsetY = clamp(offsetY + dy, 0, worldSize.h - localSize.h);
 
       if (newOffsetX !== offsetX) {
         setOffsetX(newOffsetX);
@@ -73,7 +73,7 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
         setOffsetY(newOffsetY);
       }
     },
-    [boundSize, offsetX, offsetY, local],
+    [local, worldSize, offsetX, offsetY],
   );
 
   useInput((input, key) => {
@@ -85,7 +85,7 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
     }
   });
 
-  const snapshot: IGrid | null = useMemo(() => {
+  const snapshot: IGridNext | null = useMemo(() => {
     if (boundSize === null || worldSize === null || issues.length > 0) {
       return null;
     }
@@ -98,9 +98,9 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
     let world;
 
     if (worldSnapshot === null) {
-      world = new Grid({ gridSize: worldSize });
+      world = new GridNext({ gridSize: worldSize });
     } else {
-      world = new Grid(worldSnapshot);
+      world = new GridNext(worldSnapshot);
     }
 
     world.writeGrid({ inner: local, offset });
@@ -121,7 +121,8 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
     () => ({
       boxRef,
       issues,
-      snapshot,
+      worldRender: snapshot?.toString() ?? null,
+      worldSnapshot: snapshot?.snapshot ?? null,
     }),
     [issues, snapshot],
   );

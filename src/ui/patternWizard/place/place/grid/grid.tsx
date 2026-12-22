@@ -1,28 +1,30 @@
-import type { GridNestingIssue } from "../../../../../schema/gridNesting/types.ts";
 import type { Props } from "./types.ts";
 
+import { useEffect } from "react";
+
 import { Box, Text } from "ink";
-import { getDotPath } from "valibot";
 
 import { useGridStack } from "../../../../../context/engine/useGridStack.ts";
+import { parseIssues } from "../../../../../shared.ts";
 import { Empty } from "../../../../empty/empty.tsx";
-import { UNMEASURED } from "../../../../layout/messages.ts";
 
-const parseIssues = (issues: GridNestingIssue[]): string[] =>
-  issues.map((issue) => {
-    const path = getDotPath(issue);
-    return path ? `${path}: ${issue.message}` : issue.message;
+export const Grid = ({ local, onSnapshot }: Props) => {
+  const { boxRef, worldRender, worldSnapshot, issues } = useGridStack({
+    local,
   });
 
-export const Grid = ({ local }: Props) => {
-  const { boxRef, snapshot, issues } = useGridStack({ local });
+  useEffect(() => {
+    if (worldSnapshot === null) return;
 
-  let content = <Empty>{UNMEASURED}</Empty>;
+    onSnapshot(worldSnapshot);
+  }, [onSnapshot, worldSnapshot]);
+
+  let content;
 
   if (issues.length > 0) {
     content = <Empty>{parseIssues(issues)}</Empty>;
-  } else if (snapshot !== null) {
-    content = <Text wrap="truncate">{snapshot.toString()}</Text>;
+  } else {
+    content = <Text wrap="truncate">{worldRender}</Text>;
   }
 
   return (

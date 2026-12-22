@@ -1,12 +1,13 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import type { WorldSnapshot } from "../../../next/types.ts";
+import type { Props } from "./types.ts";
+import type { ReactNode } from "react";
 
-import type { IGrid } from "@cell-auto/game-of-life-engine";
+import { useCallback, useMemo, useState } from "react";
 
 import { usePatternLib } from "../../../context/pattern/pattern.tsx";
 import { genErrPatternNotFound } from "../../../messages.ts";
 import { PickPattern } from "../pick/pick/pickPattern.tsx";
 import { PlacePattern } from "../place/place/placePattern.tsx";
-import type { Props } from "./types.ts";
 
 export function PatternWizard({ onCancel, onSubmit }: Props) {
   const [key, setKey] = useState<string | null>(null);
@@ -25,8 +26,8 @@ export function PatternWizard({ onCancel, onSubmit }: Props) {
   }, []);
 
   const handlePlaceSubmit = useCallback(
-    (grid: IGrid) => {
-      onSubmit(grid);
+    (worldSnapshot: WorldSnapshot) => {
+      onSubmit(worldSnapshot);
     },
     [onSubmit],
   );

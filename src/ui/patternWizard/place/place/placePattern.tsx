@@ -1,6 +1,7 @@
+import type { WorldSnapshot } from "../../../../next/types.ts";
 import type { Props } from "./types.ts";
 
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 
 import { Box, Text } from "ink";
 
@@ -20,16 +21,26 @@ import {
   SUBMIT,
 } from "./messages.ts";
 
-export function PlacePattern({ grid, onCancel }: Props) {
+export function PlacePattern({ grid, onCancel, onSubmit }: Props) {
   const heading = `${WIZARD_HEADING} / ${STEP_HEADING}`;
+  const [worldSnapshot, setWorldSnapshot] = useState<WorldSnapshot | null>(
+    null,
+  );
+
+  const handleSnapshot = useCallback((worldSnapshot: WorldSnapshot | null) => {
+    setWorldSnapshot(worldSnapshot);
+  }, []);
+
+  const isSubmitDisabled = worldSnapshot === null;
 
   const handleCancel = useCallback(() => {
     onCancel();
   }, [onCancel]);
 
   const handleSubmit = useCallback(() => {
-    // do nothinbg
-  }, []);
+    if (worldSnapshot === null) return;
+    onSubmit(worldSnapshot);
+  }, [onSubmit, worldSnapshot]);
 
   return (
     <Box height="100%" flexDirection="column" gap={GAP}>
@@ -38,11 +49,15 @@ export function PlacePattern({ grid, onCancel }: Props) {
         <Description>{INSTRUCTIONS}</Description>
       </Box>
       <Box flexGrow={1}>
-        <Grid local={grid} />
+        <Grid local={grid} onSnapshot={handleSnapshot} />
       </Box>
       <Box gap={GAP} alignItems="center">
         <Button label={CANCEL} onPress={handleCancel}></Button>
-        <Button label={SUBMIT} onPress={handleSubmit}></Button>
+        <Button
+          label={SUBMIT}
+          onPress={handleSubmit}
+          isDisabled={isSubmitDisabled}
+        ></Button>
         <Hints>
           {QUIT_APP_HINT}
           {CYCLE_FOCUS_HINT}

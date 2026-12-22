@@ -1,15 +1,19 @@
+import type { WorldSnapshot } from "../../next/types.ts";
 import type { View } from "./types.ts";
 
 import { useCallback, useState } from "react";
 
 import { Box, useApp, useInput, useWindowSize } from "ink";
 
+import { dispatchWorldSnapshot } from "../../store/firstGeneration/firstGenerationSlice.ts";
+import { useAppDispatch } from "../../store/hooks.ts";
 import { Game } from "../game/game.tsx";
 import { PatternWizard } from "../patternWizard/wizard/patternWizard.tsx";
 import { KEY_QUIT, KEY_WIZARD, VIEWS } from "./constants.ts";
 import { genErrUnknownView } from "./messages.ts";
 
 export function Layout() {
+  const dispatch = useAppDispatch();
   const [view, setView] = useState<View>(VIEWS.GAME);
 
   const { exit } = useApp();
@@ -43,9 +47,13 @@ export function Layout() {
     setView(VIEWS.GAME);
   }, []);
 
-  const handlePatternWizardSubmit = useCallback(() => {
-    setView(VIEWS.GAME);
-  }, []);
+  const handlePatternWizardSubmit = useCallback(
+    (worldSnapshot: WorldSnapshot) => {
+      dispatch(dispatchWorldSnapshot(worldSnapshot));
+      setView(VIEWS.GAME);
+    },
+    [dispatch],
+  );
 
   let content;
 

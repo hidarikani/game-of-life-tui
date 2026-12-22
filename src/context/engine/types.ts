@@ -33,10 +33,6 @@ export interface EngineProviderProps {
   children: ReactNode;
 }
 
-export interface UseEngineProps {
-  world?: IGridNext;
-}
-
 export interface UseGridStackProps {
   local: IGrid;
 }

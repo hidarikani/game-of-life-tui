@@ -5,3 +5,4 @@ export const INSTRUCTIONS =
 export const NEXT = "Next: Pattern Offset";
 export const TRAVERSE_LIST = "↑/↓ traverse list";
 export const CONFIRM_SELECTION = "<Enter> confirm selection";
+export const HINT_HEADING = "Keyboard Hints";

@@ -11,7 +11,13 @@ import type {
   LiveCellsNext,
   WorldSnapshot,
 } from "./types.ts";
-import type { CellKey, IGrid, LiveCells } from "@cell-auto/game-of-life-engine";
+import type {
+  CellKey,
+  GridSize,
+  IGrid,
+  LiveCells,
+  Point,
+} from "@cell-auto/game-of-life-engine";
 
 import { Engine, Grid, pointToCellKey } from "@cell-auto/game-of-life-engine";
 
@@ -105,3 +111,7 @@ export class GridNext extends Grid implements IGridNext {
     };
   }
 }
+
+export const gridSizeToString = (s: GridSize) => `(${s.w}x${s.h})`;
+
+export const pointToString = (p: Point) => `(${p.x};${p.y})`;

@@ -1,27 +1,31 @@
+import type { Props } from "./types.ts";
+
 import { useCallback, useState } from "react";
+
 import { Box, Text } from "ink";
+
+import { usePatternLib } from "../../../../context/pattern/pattern.tsx";
 import { genErrPatternNotFound } from "../../../../messages.ts";
-import { PatternNameSelect } from "../patternName/patternNameSelect.tsx";
-import { PatternGenerationSelect } from "../patternGeneration/patternGenerationSelect.tsx";
-import { PatternInfo } from "../info/patternInfo.tsx";
-import { PatternPreview } from "../preview/patternPreview.tsx";
+import { Description } from "../../../description/description.tsx";
+import { Details } from "../../../details/details.tsx";
+import { Heading } from "../../../heading/heading.tsx";
+import { GAP, PADDING } from "../../../layout/constants.ts";
+import { CYCLE_FOCUS_HINT, QUIT_APP_HINT } from "../../../layout/messages.ts";
 import { Button } from "../../button/Button.tsx";
+import { CANCEL, HEADING as WIZARD_HEADING } from "../../wizard/messages.ts";
+import { PatternInfo } from "../info/patternInfo.tsx";
+import { PatternGenerationSelect } from "../patternGeneration/patternGenerationSelect.tsx";
+import { PatternNameSelect } from "../patternName/patternNameSelect.tsx";
+import { PatternPreview } from "../preview/patternPreview.tsx";
 import {
   CONFIRM_SELECTION,
-  HEADING as STEP_HEADING,
+  HINT_HEADING,
   INSTRUCTIONS,
   NEXT,
   STEP,
+  HEADING as STEP_HEADING,
   TRAVERSE_LIST,
 } from "./messages.ts";
-import { Heading } from "../../../heading/heading.tsx";
-import { CANCEL, HEADING as WIZARD_HEADING } from "../../wizard/messages.ts";
-import type { Props } from "./types.ts";
-import { Description } from "../../../description/description.tsx";
-import { Hints } from "../../../hints/hints.tsx";
-import { CYCLE_FOCUS_HINT, QUIT_APP_HINT } from "../../../layout/messages.ts";
-import { GAP } from "../../../layout/constants.ts";
-import { usePatternLib } from "../../../../context/pattern/pattern.tsx";
 
 export function PickPattern({ onCancel, onSubmit }: Props) {
   const heading = `${WIZARD_HEADING} / ${STEP_HEADING}`;
@@ -70,11 +74,7 @@ export function PickPattern({ onCancel, onSubmit }: Props) {
   const isNextDisabled = selectedKey === null || selectedGeneration === null;
 
   return (
-    <Box
-      height="100%"
-      flexDirection="column"
-      gap={GAP}
-    >
+    <Box height="100%" flexDirection="column" gap={GAP}>
       <Box flexDirection="column">
         <Heading message={heading} />
         <Description>{INSTRUCTIONS}</Description>
@@ -90,20 +90,21 @@ export function PickPattern({ onCancel, onSubmit }: Props) {
         <PatternInfo pattern={pattern} generation={selectedGeneration} />
         <PatternPreview grid={previewGrid} />
       </Box>
-      <Box>
-      </Box>
-      <Box gap={GAP} flexDirection="column">
-        <Box gap={GAP} alignItems="center">
+      <Box padding={PADDING} gap={GAP} flexDirection="column">
+        <Box gap={GAP}>
           <Button label={CANCEL} onPress={handleCancel}></Button>
-          <Button label={NEXT} isDisabled={isNextDisabled} onPress={handleNext}>
-          </Button>
+          <Button
+            label={NEXT}
+            isDisabled={isNextDisabled}
+            onPress={handleNext}
+          ></Button>
         </Box>
-        <Hints>
+        <Details heading={HINT_HEADING}>
           {QUIT_APP_HINT}
           {CYCLE_FOCUS_HINT}
           {TRAVERSE_LIST}
           {CONFIRM_SELECTION}
-        </Hints>
+        </Details>
         <Text dimColor>{STEP}</Text>
       </Box>
     </Box>

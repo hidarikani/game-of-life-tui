@@ -1,27 +1,31 @@
+import type { GridSize } from "@cell-auto/game-of-life-engine";
+
 import { useCallback, useState } from "react";
 
-import type { GridSize } from "@cell-auto/game-of-life-engine";
 import { Box } from "ink";
 
+import { gridSizeToString } from "../../next/next.ts";
 import { Description } from "../description/description.tsx";
+import { Details } from "../details/details.tsx";
+import { Grid } from "../grid/grid.tsx";
 import { Heading } from "../heading/heading.tsx";
-import { Hints } from "../hints/hints.tsx";
 import { GAP, PADDING } from "../layout/constants.ts";
 import { CYCLE_FOCUS_HINT, QUIT_APP_HINT } from "../layout/messages.ts";
-import { Grid } from "../grid/grid.tsx";
 import {
   ADD_PATTERN_HINT,
   DESCRIPTION,
-  genMsgGridSize,
+  ENGINE_DETAIL_HEADING,
+  genMsgWorldSize,
   HEADING,
+  HINT_HEADING,
   TICK_HINT,
 } from "./messages.ts";
 
 export function Game() {
-  const [dim, setDim] = useState("");
+  const [worldSize, setWorldSize] = useState("");
 
   const handleMeasure = useCallback((gridSize: GridSize) => {
-    setDim(genMsgGridSize(gridSize));
+    setWorldSize(genMsgWorldSize(gridSizeToString(gridSize)));
   }, []);
 
   return (
@@ -33,14 +37,14 @@ export function Game() {
       <Box flexGrow={1}>
         <Grid onMeasure={handleMeasure} />
       </Box>
-      <Box flexDirection="column" padding={PADDING}>
-        <Hints>{dim}</Hints>
-        <Hints>
+      <Box flexDirection="column" padding={PADDING} gap={GAP}>
+        <Details heading={ENGINE_DETAIL_HEADING}>{worldSize}</Details>
+        <Details heading={HINT_HEADING}>
           {QUIT_APP_HINT}
           {CYCLE_FOCUS_HINT}
           {TICK_HINT}
           {ADD_PATTERN_HINT}
-        </Hints>
+        </Details>
       </Box>
     </Box>
   );

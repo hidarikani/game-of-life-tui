@@ -85,15 +85,18 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
     }
   });
 
+  const offset = useMemo(
+    () => ({
+      x: offsetX,
+      y: offsetY,
+    }),
+    [offsetX, offsetY],
+  );
+
   const snapshot: IGridNext | null = useMemo(() => {
     if (boundSize === null || worldSize === null || issues.length > 0) {
       return null;
     }
-
-    const offset = {
-      x: offsetX,
-      y: offsetY,
-    };
 
     let world;
 
@@ -107,15 +110,7 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
     // Returning a mutated input prop is a bad design decision
     // writeGrid should return a new grid
     return world;
-  }, [
-    boundSize,
-    worldSize,
-    issues.length,
-    offsetX,
-    offsetY,
-    worldSnapshot,
-    local,
-  ]);
+  }, [boundSize, worldSize, issues.length, worldSnapshot, local, offset]);
 
   return useMemo(
     () => ({
@@ -123,7 +118,9 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
       issues,
       worldRender: snapshot?.toString() ?? null,
       worldSnapshot: snapshot?.snapshot ?? null,
+      worldSize,
+      offset,
     }),
-    [issues, snapshot],
+    [issues, offset, snapshot, worldSize],
   );
 };

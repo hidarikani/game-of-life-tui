@@ -9,15 +9,16 @@ import { parseIssues } from "../../../../../shared.ts";
 import { Empty } from "../../../../empty/empty.tsx";
 
 export const Grid = ({ local, onSnapshot }: Props) => {
-  const { boxRef, worldRender, worldSnapshot, issues } = useGridStack({
-    local,
-  });
+  const { boxRef, worldRender, worldSnapshot, worldSize, offset, issues } =
+    useGridStack({
+      local,
+    });
 
   useEffect(() => {
     if (worldSnapshot === null) return;
 
-    onSnapshot(worldSnapshot);
-  }, [onSnapshot, worldSnapshot]);
+    onSnapshot(worldSnapshot, worldSize, offset);
+  }, [offset, onSnapshot, worldSize, worldSnapshot]);
 
   let content;
 

@@ -1,3 +1,8 @@
+import type { WorldSnapshot } from "../../next/types.ts";
+
 export interface SliceState {
-  helloWorld: string;
+  readonly worldSnapshot: {
+    readonly in: WorldSnapshot | null;
+    readonly out: WorldSnapshot | null;
+  };
 }

@@ -11,7 +11,10 @@ import { safeParse } from "valibot";
 
 import { GridNext } from "../../next/next.ts";
 import { GridNestingSchema } from "../../schema/gridNesting/gridNesting.ts";
-import { selectWorldSnapshotSet } from "../../store/firstGeneration/firstGenerationSlice.ts";
+import {
+  selectGridMode,
+  selectWorldSnapshot,
+} from "../../store/firstGeneration/firstGenerationSlice.ts";
 import { useAppSelector } from "../../store/hooks.ts";
 
 function clamp(value: number, min: number, max: number): number {
@@ -23,7 +26,8 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
   const { width, height, hasMeasured } = useBoxMetrics(boxRef);
   const [offsetX, setOffsetX] = useState<number>(0);
   const [offsetY, setOffsetY] = useState<number>(0);
-  const worldSnapshot = useAppSelector(selectWorldSnapshotSet);
+  const worldSnapshot = useAppSelector(selectWorldSnapshot);
+  const gridMode = useAppSelector(selectGridMode);
 
   const boundSize = useMemo<GridSize | null>(
     () => (hasMeasured ? { w: Math.floor(width / 2), h: height } : null),
@@ -103,14 +107,20 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
     if (worldSnapshot === null) {
       world = new GridNext({ gridSize: worldSize });
     } else {
-      world = new GridNext(worldSnapshot);
+      world = GridNext.fromWorldSnapshot({ worldSnapshot, gridMode });
     }
 
     world.writeGrid({ inner: local, offset });
-    // Returning a mutated input prop is a bad design decision
-    // writeGrid should return a new grid
     return world;
-  }, [boundSize, worldSize, issues.length, worldSnapshot, local, offset]);
+  }, [
+    boundSize,
+    worldSize,
+    issues.length,
+    worldSnapshot,
+    local,
+    offset,
+    gridMode,
+  ]);
 
   return useMemo(
     () => ({

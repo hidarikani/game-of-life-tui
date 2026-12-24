@@ -1,22 +1,7 @@
-import type {
-  CellKey,
-  GridMode,
-  GridSize,
-} from "@cell-auto/game-of-life-engine";
+import type { WorldSnapshot } from "../../next/types.ts";
+import type { GridMode } from "@cell-auto/game-of-life-engine";
 
-export interface SerializableWorldSnapshot {
-  gridSize: GridSize;
-  /**
-   * Avoiding a Set because it isn't serializable
-   */
-  liveCells: CellKey[];
-}
-
-export interface WorldSnapshotPrepared {
-  payload: SerializableWorldSnapshot;
-}
-
-export interface SliceState {
-  worldSnapshot: SerializableWorldSnapshot | null;
+export type SliceState = Readonly<{
+  worldSnapshot: WorldSnapshot | null;
   gridMode: GridMode;
-}
+}>;

@@ -10,6 +10,7 @@ import type {
   IGridNext,
   LiveCellsNext,
   WorldSnapshot,
+  WorldSnapshotConstructorProps,
 } from "./types.ts";
 import type {
   CellKey,
@@ -99,16 +100,28 @@ export class GridNext extends Grid implements IGridNext {
       .join(KEY_SEPARATOR);
   };
 
-  get liveCellSet(): LiveCellsNext {
+  get liveCellsNext(): LiveCellsNext {
     const internal = this.liveCells;
-    return new Set(internal.map((point) => pointToCellKey(point)));
+    return internal.map((point) => pointToCellKey(point));
   }
 
   get snapshot(): WorldSnapshot {
     return {
       gridSize: this.gridSize,
-      liveCells: this.liveCellSet,
+      liveCells: this.liveCellsNext,
     };
+  }
+
+  static fromWorldSnapshot({
+    worldSnapshot,
+    gridMode,
+  }: WorldSnapshotConstructorProps): IGridNext {
+    const { liveCells, gridSize } = worldSnapshot;
+    return new GridNext({
+      liveCells: new Set(liveCells),
+      gridSize,
+      mode: gridMode,
+    });
   }
 }
 

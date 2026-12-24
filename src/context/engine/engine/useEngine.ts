@@ -11,7 +11,7 @@ import { EngineNext, GridNext } from "../../../next/next.ts";
 import { GridNestingSchema } from "../../../schema/gridNesting/gridNesting.ts";
 import {
   selectGridMode,
-  selectWorldSnapshotSet,
+  selectWorldSnapshot,
 } from "../../../store/firstGeneration/firstGenerationSlice.ts";
 import { useAppSelector } from "../../../store/hooks.ts";
 import { KEY_TICK } from "../../../ui/layout/constants.ts";
@@ -20,7 +20,7 @@ export function useEngine() {
   const boxRef = useRef<DOMElement | null>(null);
   const engineRef = useRef<IEngineNext | null>(null);
   const { width, height, hasMeasured } = useBoxMetrics(boxRef);
-  const worldSnapshot = useAppSelector(selectWorldSnapshotSet);
+  const worldSnapshot = useAppSelector(selectWorldSnapshot);
   const gridMode = useAppSelector(selectGridMode);
   const [worldRender, setWorldRender] = useState<string | null>(null);
 
@@ -78,9 +78,9 @@ export function useEngine() {
     if (worldSnapshot === null) {
       firstGeneration = new GridNext({ gridSize: worldSize, mode: gridMode });
     } else {
-      firstGeneration = new GridNext({
-        ...worldSnapshot,
-        mode: gridMode,
+      firstGeneration = GridNext.fromWorldSnapshot({
+        worldSnapshot,
+        gridMode,
       });
     }
 

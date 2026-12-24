@@ -4,7 +4,7 @@ import type { UseGridStackProps } from "./types.ts";
 import type { GridSize } from "@cell-auto/game-of-life-engine";
 import type { DOMElement } from "ink";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useBoxMetrics, useInput } from "ink";
 import { safeParse } from "valibot";
@@ -15,7 +15,11 @@ import {
   selectGridMode,
   selectWorldSnapshot,
 } from "../../store/firstGeneration/firstGenerationSlice.ts";
-import { useAppSelector } from "../../store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../store/hooks.ts";
+import {
+  dispatchOffset,
+  dispatchRender,
+} from "../../store/patternWizard/patternWizardSlice.ts";
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), Math.max(min, max));
@@ -26,6 +30,7 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
   const { width, height, hasMeasured } = useBoxMetrics(boxRef);
   const [offsetX, setOffsetX] = useState<number>(0);
   const [offsetY, setOffsetY] = useState<number>(0);
+  const dispatch = useAppDispatch();
   const worldSnapshot = useAppSelector(selectWorldSnapshot);
   const gridMode = useAppSelector(selectGridMode);
 
@@ -122,15 +127,24 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
     gridMode,
   ]);
 
+  useEffect(() => {
+    if (snapshot === null) {
+      return;
+    }
+    dispatch(dispatchRender(snapshot?.toString()));
+  }, [dispatch, snapshot]);
+
+  useEffect(() => {
+    dispatch(dispatchOffset(offset));
+  }, [dispatch, offset]);
+
   return useMemo(
     () => ({
       boxRef,
       issues,
-      worldRender: snapshot?.toString() ?? null,
       worldSnapshot: snapshot?.snapshot ?? null,
       worldSize,
-      offset,
     }),
-    [issues, offset, snapshot, worldSize],
+    [issues, snapshot, worldSize],
   );
 };

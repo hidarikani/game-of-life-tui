@@ -1,8 +1,10 @@
-import type { WorldSnapshot } from "../../next/types.ts";
+import type { PointNext, WorldSnapshot } from "../../next/types.ts";
 
-export interface SliceState {
-  readonly worldSnapshot: {
-    readonly in: WorldSnapshot | null;
-    readonly out: WorldSnapshot | null;
-  };
-}
+export type SliceState = Readonly<{
+  worldSnapshot: Readonly<{
+    in: WorldSnapshot | null;
+    out: WorldSnapshot | null;
+  }>;
+  worldRender: string | null;
+  offset: PointNext;
+}>;

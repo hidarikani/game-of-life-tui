@@ -11,6 +11,7 @@ import type {
   GridSize,
   IEngine,
   IGrid,
+  Point,
 } from "@cell-auto/game-of-life-engine";
 
 /**
@@ -23,6 +24,16 @@ export interface IEngineNext extends IEngine {
   evolveGrid(): void;
   toString(): string;
 }
+
+/**
+ * @deprecated use implementation from @cell-auto/game-of-life-engine
+ */
+export type PointNext = Readonly<Point>;
+
+/**
+ * @deprecated use implementation from @cell-auto/game-of-life-engine
+ */
+export type GridSizeNext = Readonly<GridSize>;
 
 /**
  * @deprecated use implementation from @cell-auto/game-of-life-engine
@@ -51,6 +62,6 @@ export interface IGridNext extends IGrid {
  * @deprecated use implementation from @cell-auto/game-of-life-engine
  */
 export type WorldSnapshot = Readonly<{
-  gridSize: Readonly<GridSize>;
+  gridSize: GridSizeNext;
   liveCells: LiveCellsNext;
 }>;

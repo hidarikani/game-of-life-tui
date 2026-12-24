@@ -1,13 +1,14 @@
 import type { WorldSnapshot } from "../../../../next/types.ts";
 import type { Props } from "./types.ts";
-import type { GridSize, Point } from "@cell-auto/game-of-life-engine";
+import type { GridSize } from "@cell-auto/game-of-life-engine";
 
 import { useCallback, useState } from "react";
 
 import { Box, Text } from "ink";
 
-import { ORIGIN } from "../../../../next/constants.ts";
 import { gridSizeToString, pointToString } from "../../../../next/next.ts";
+import { useAppSelector } from "../../../../store/hooks.ts";
+import { selectOffset } from "../../../../store/patternWizard/patternWizardSlice.ts";
 import { Description } from "../../../description/description.tsx";
 import { Details } from "../../../details/details.tsx";
 import { Heading } from "../../../heading/heading.tsx";
@@ -21,6 +22,7 @@ import { Button } from "../../button/Button.tsx";
 import { CANCEL, HEADING as WIZARD_HEADING } from "../../wizard/messages.ts";
 import { Grid } from "./grid/grid.tsx";
 import {
+  genMsgOffset,
   HINT_HEADING,
   INSTRUCTIONS,
   OFFSET_HINT,
@@ -31,27 +33,21 @@ import {
 } from "./messages.ts";
 
 export function PlacePattern({ grid, onCancel, onSubmit }: Props) {
-  const heading = `${WIZARD_HEADING} / ${STEP_HEADING}`;
+  const offset = useAppSelector(selectOffset);
   const [worldSnapshot, setWorldSnapshot] = useState<WorldSnapshot | null>(
     null,
   );
   const [worldSize, setWorldSize] = useState<GridSize | null>(null);
-  const [offset, setOffset] = useState<Point>(ORIGIN);
 
   const worldSizeRender =
     worldSize === null ? UNMEASURED : gridSizeToString(worldSize);
 
-  const offsetRender = pointToString(offset);
+  const offsetRender = genMsgOffset(pointToString(offset));
 
   const handleSnapshot = useCallback(
-    (
-      worldSnapshot: WorldSnapshot | null,
-      worldSize: GridSize | null,
-      offset: Point,
-    ) => {
+    (worldSnapshot: WorldSnapshot | null, worldSize: GridSize | null) => {
       setWorldSnapshot(worldSnapshot);
       setWorldSize(worldSize);
-      setOffset(offset);
     },
     [],
   );
@@ -66,6 +62,8 @@ export function PlacePattern({ grid, onCancel, onSubmit }: Props) {
     if (worldSnapshot === null) return;
     onSubmit(worldSnapshot);
   }, [onSubmit, worldSnapshot]);
+
+  const heading = `${WIZARD_HEADING} / ${STEP_HEADING}`;
 
   return (
     <Box height="100%" flexDirection="column" gap={GAP}>

@@ -6,19 +6,22 @@ import { Box, Text } from "ink";
 
 import { useGridStack } from "../../../../../context/engine/useGridStack.ts";
 import { parseIssues } from "../../../../../shared.ts";
+import { useAppSelector } from "../../../../../store/hooks.ts";
+import { selectRender } from "../../../../../store/patternWizard/patternWizardSlice.ts";
 import { Empty } from "../../../../empty/empty.tsx";
 
 export const Grid = ({ local, onSnapshot }: Props) => {
-  const { boxRef, worldRender, worldSnapshot, worldSize, offset, issues } =
-    useGridStack({
-      local,
-    });
+  const worldRender = useAppSelector(selectRender);
+
+  const { boxRef, worldSnapshot, worldSize, issues } = useGridStack({
+    local,
+  });
 
   useEffect(() => {
     if (worldSnapshot === null) return;
 
-    onSnapshot(worldSnapshot, worldSize, offset);
-  }, [offset, onSnapshot, worldSize, worldSnapshot]);
+    onSnapshot(worldSnapshot, worldSize);
+  }, [onSnapshot, worldSize, worldSnapshot]);
 
   let content;
 

@@ -5,3 +5,4 @@ export const STEP = "Step 2 of 2";
 export const OFFSET_HINT = "↑↓←→ Offset Pattern";
 export const PLACEMENT_DETAIL_HEADING = "Placement details";
 export const HINT_HEADING = "Keyboard hints";
+export const genMsgOffset = (offset: string) => `offset: ${offset}`;

@@ -22,7 +22,7 @@ export const checkLiveCellsEqual = (
   b: LiveCellsNext,
 ): boolean => a.length === b.length && new Set(a).isSubsetOf(new Set(b));
 
-export const compareWorldSnaps = (
+export const areSnapshotsEqual = (
   a: WorldSnapshot | null,
   b: WorldSnapshot | null,
 ) => {

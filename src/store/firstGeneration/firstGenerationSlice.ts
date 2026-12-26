@@ -6,7 +6,7 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 import { GRID_MODES } from "@cell-auto/game-of-life-engine";
 import { createSlice } from "@reduxjs/toolkit";
 
-import { compareWorldSnaps } from "../../next/helpers.ts";
+import { areSnapshotsEqual } from "../../next/helpers.ts";
 import { SLICE_NAME } from "./messages.ts";
 
 const initialState: SliceState = {
@@ -22,7 +22,7 @@ export const generalSlice = createSlice({
       state,
       { payload }: PayloadAction<WorldSnapshot>,
     ) => {
-      if (compareWorldSnaps(state.worldSnapshot, payload)) {
+      if (areSnapshotsEqual(state.worldSnapshot, payload)) {
         return;
       }
 

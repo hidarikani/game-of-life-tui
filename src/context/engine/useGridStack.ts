@@ -11,16 +11,14 @@ import { safeParse } from "valibot";
 import { GridNext } from "../../next/next.ts";
 import { GridNestingSchema } from "../../schema/gridNesting/gridNesting.ts";
 import { parseIssues } from "../../shared.ts";
-import {
-  selectGridMode,
-  selectWorldSnapshot,
-} from "../../store/firstGeneration/firstGenerationSlice.ts";
+import { selectGridMode } from "../../store/firstGeneration/firstGenerationSlice.ts";
 import { useAppDispatch, useAppSelector } from "../../store/hooks.ts";
 import {
   dispatchIssues,
   dispatchOffset,
   dispatchOutSnap,
   dispatchRender,
+  selectInSnap,
 } from "../../store/patternWizard/patternWizardSlice.ts";
 
 function clamp(value: number, min: number, max: number): number {
@@ -33,7 +31,7 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
   const [offsetX, setOffsetX] = useState<number>(0);
   const [offsetY, setOffsetY] = useState<number>(0);
   const dispatch = useAppDispatch();
-  const worldSnapshot = useAppSelector(selectWorldSnapshot);
+  const worldSnapshot = useAppSelector(selectInSnap);
   const gridMode = useAppSelector(selectGridMode);
 
   const boundSize = useMemo<GridSize | null>(

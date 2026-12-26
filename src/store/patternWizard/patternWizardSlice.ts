@@ -5,7 +5,7 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 import { createSlice } from "@reduxjs/toolkit";
 
 import { ORIGIN } from "../../next/constants.ts";
-import { checkPointsEqual, compareWorldSnaps } from "../../next/helpers.ts";
+import { areSnapshotsEqual, checkPointsEqual } from "../../next/helpers.ts";
 import { SLICE_NAME } from "./messages.ts";
 
 const initialState: SliceState = {
@@ -22,8 +22,17 @@ export const patternWizardSlice = createSlice({
   name: SLICE_NAME,
   initialState,
   reducers: {
+    dispatchInSnap: (state, { payload }: PayloadAction<WorldSnapshot>) => {
+      if (areSnapshotsEqual(state.worldSnapshot.in, payload)) {
+        return;
+      }
+      state.worldSnapshot.in = {
+        liveCells: [...payload.liveCells],
+        gridSize: { ...payload.gridSize },
+      };
+    },
     dispatchOutSnap: (state, { payload }: PayloadAction<WorldSnapshot>) => {
-      if (compareWorldSnaps(state.worldSnapshot.out, payload)) {
+      if (areSnapshotsEqual(state.worldSnapshot.out, payload)) {
         return;
       }
       state.worldSnapshot.out = {
@@ -50,6 +59,7 @@ export const patternWizardSlice = createSlice({
   },
 
   selectors: {
+    selectInSnap: (state) => state.worldSnapshot.in,
     selectOutSnap: (state) => state.worldSnapshot.out,
     selectRender: (state) => state.worldRender,
     selectOffset: (state) => state.offset,
@@ -58,10 +68,16 @@ export const patternWizardSlice = createSlice({
 });
 
 export const {
+  dispatchInSnap,
   dispatchOutSnap,
   dispatchRender,
   dispatchOffset,
   dispatchIssues,
 } = patternWizardSlice.actions;
-export const { selectOutSnap, selectRender, selectOffset, selectIssues } =
-  patternWizardSlice.selectors;
+export const {
+  selectInSnap,
+  selectOutSnap,
+  selectRender,
+  selectOffset,
+  selectIssues,
+} = patternWizardSlice.selectors;

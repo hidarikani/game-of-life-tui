@@ -18,6 +18,7 @@ import {
 import { useAppDispatch, useAppSelector } from "../../store/hooks.ts";
 import {
   dispatchOffset,
+  dispatchOutSnap,
   dispatchRender,
 } from "../../store/patternWizard/patternWizardSlice.ts";
 
@@ -138,13 +139,20 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
     dispatch(dispatchOffset(offset));
   }, [dispatch, offset]);
 
+  useEffect(() => {
+    if (snapshot === null) {
+      return;
+    }
+
+    dispatch(dispatchOutSnap(snapshot.snapshot));
+  }, [dispatch, snapshot]);
+
   return useMemo(
     () => ({
       boxRef,
       issues,
-      worldSnapshot: snapshot?.snapshot ?? null,
       worldSize,
     }),
-    [issues, snapshot, worldSize],
+    [issues, worldSize],
   );
 };

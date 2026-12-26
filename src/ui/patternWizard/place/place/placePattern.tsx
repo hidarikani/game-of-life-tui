@@ -1,4 +1,3 @@
-import type { WorldSnapshot } from "../../../../next/types.ts";
 import type { Props } from "./types.ts";
 import type { GridSize } from "@cell-auto/game-of-life-engine";
 
@@ -8,7 +7,10 @@ import { Box, Text } from "ink";
 
 import { gridSizeToString, pointToString } from "../../../../next/next.ts";
 import { useAppSelector } from "../../../../store/hooks.ts";
-import { selectOffset } from "../../../../store/patternWizard/patternWizardSlice.ts";
+import {
+  selectOffset,
+  selectOutSnap,
+} from "../../../../store/patternWizard/patternWizardSlice.ts";
 import { Description } from "../../../description/description.tsx";
 import { Details } from "../../../details/details.tsx";
 import { Heading } from "../../../heading/heading.tsx";
@@ -34,23 +36,17 @@ import {
 
 export function PlacePattern({ grid, onCancel, onSubmit }: Props) {
   const offset = useAppSelector(selectOffset);
-  const [worldSnapshot, setWorldSnapshot] = useState<WorldSnapshot | null>(
-    null,
-  );
   const [worldSize, setWorldSize] = useState<GridSize | null>(null);
+  const worldSnapshot = useAppSelector(selectOutSnap);
 
   const worldSizeRender =
     worldSize === null ? UNMEASURED : gridSizeToString(worldSize);
 
   const offsetRender = genMsgOffset(pointToString(offset));
 
-  const handleSnapshot = useCallback(
-    (worldSnapshot: WorldSnapshot | null, worldSize: GridSize | null) => {
-      setWorldSnapshot(worldSnapshot);
-      setWorldSize(worldSize);
-    },
-    [],
-  );
+  const handleSnapshot = useCallback((worldSize: GridSize | null) => {
+    setWorldSize(worldSize);
+  }, []);
 
   const isSubmitDisabled = worldSnapshot === null;
 

@@ -1,7 +1,5 @@
 import type { Props } from "./types.ts";
 
-import { useEffect } from "react";
-
 import { Box, Text } from "ink";
 
 import { useGridStack } from "../../../../../context/engine/useGridStack.ts";
@@ -10,18 +8,12 @@ import { useAppSelector } from "../../../../../store/hooks.ts";
 import { selectRender } from "../../../../../store/patternWizard/patternWizardSlice.ts";
 import { Empty } from "../../../../empty/empty.tsx";
 
-export const Grid = ({ local, onSnapshot }: Props) => {
+export const Grid = ({ local }: Props) => {
   const worldRender = useAppSelector(selectRender);
 
-  const { boxRef, worldSnapshot, worldSize, issues } = useGridStack({
+  const { boxRef, issues } = useGridStack({
     local,
   });
-
-  useEffect(() => {
-    if (worldSnapshot === null) return;
-
-    onSnapshot(worldSnapshot, worldSize);
-  }, [onSnapshot, worldSize, worldSnapshot]);
 
   let content;
 

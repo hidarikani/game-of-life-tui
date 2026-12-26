@@ -1,10 +1,5 @@
-import type { GridSize, IGrid } from "@cell-auto/game-of-life-engine";
-
-export type WorldSnapshotCallback = (
-  wordSize: GridSize | null,
-) => void;
+import type { IGrid } from "@cell-auto/game-of-life-engine";
 
 export interface Props {
   local: IGrid;
-  onSnapshot: WorldSnapshotCallback;
 }

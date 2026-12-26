@@ -1,7 +1,6 @@
 import type { Props } from "./types.ts";
-import type { GridSize } from "@cell-auto/game-of-life-engine";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo } from "react";
 
 import { Box, Text } from "ink";
 
@@ -25,6 +24,7 @@ import { CANCEL, HEADING as WIZARD_HEADING } from "../../wizard/messages.ts";
 import { Grid } from "./grid/grid.tsx";
 import {
   genMsgOffset,
+  genMsgSize,
   HINT_HEADING,
   INSTRUCTIONS,
   OFFSET_HINT,
@@ -36,17 +36,17 @@ import {
 
 export function PlacePattern({ grid, onCancel, onSubmit }: Props) {
   const offset = useAppSelector(selectOffset);
-  const [worldSize, setWorldSize] = useState<GridSize | null>(null);
   const worldSnapshot = useAppSelector(selectOutSnap);
 
-  const worldSizeRender =
-    worldSize === null ? UNMEASURED : gridSizeToString(worldSize);
+  const worldSizeRender = useMemo(() => {
+    if (worldSnapshot === null) {
+      return UNMEASURED;
+    }
+
+    return genMsgSize(gridSizeToString(worldSnapshot.gridSize));
+  }, [worldSnapshot]);
 
   const offsetRender = genMsgOffset(pointToString(offset));
-
-  const handleSnapshot = useCallback((worldSize: GridSize | null) => {
-    setWorldSize(worldSize);
-  }, []);
 
   const isSubmitDisabled = worldSnapshot === null;
 
@@ -68,7 +68,7 @@ export function PlacePattern({ grid, onCancel, onSubmit }: Props) {
         <Description>{INSTRUCTIONS}</Description>
       </Box>
       <Box flexGrow={1}>
-        <Grid local={grid} onSnapshot={handleSnapshot} />
+        <Grid local={grid} />
       </Box>
       <Box padding={PADDING} gap={GAP} flexDirection="column">
         <Box gap={GAP}>

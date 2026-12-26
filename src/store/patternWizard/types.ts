@@ -7,4 +7,5 @@ export type SliceState = Readonly<{
   }>;
   worldRender: string | null;
   offset: PointNext;
+  issues: readonly string[];
 }>;

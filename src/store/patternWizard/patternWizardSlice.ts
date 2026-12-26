@@ -12,7 +12,11 @@ const initialState: SliceState = {
   worldSnapshot: { in: null, out: null },
   worldRender: null,
   offset: ORIGIN,
+  issues: [],
 };
+
+const areArrEqual = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && a.every((value, i) => value === b[i]);
 
 export const patternWizardSlice = createSlice({
   name: SLICE_NAME,
@@ -37,16 +41,27 @@ export const patternWizardSlice = createSlice({
 
       state.offset = payload;
     },
+    dispatchIssues: (state, { payload }: PayloadAction<readonly string[]>) => {
+      if (areArrEqual(state.issues, payload)) {
+        return;
+      }
+      state.issues = [...payload];
+    },
   },
 
   selectors: {
     selectOutSnap: (state) => state.worldSnapshot.out,
     selectRender: (state) => state.worldRender,
     selectOffset: (state) => state.offset,
+    selectIssues: (state) => state.issues,
   },
 });
 
-export const { dispatchOutSnap, dispatchRender, dispatchOffset } =
-  patternWizardSlice.actions;
-export const { selectOutSnap, selectRender, selectOffset } =
+export const {
+  dispatchOutSnap,
+  dispatchRender,
+  dispatchOffset,
+  dispatchIssues,
+} = patternWizardSlice.actions;
+export const { selectOutSnap, selectRender, selectOffset, selectIssues } =
   patternWizardSlice.selectors;

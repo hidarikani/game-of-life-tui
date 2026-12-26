@@ -1,5 +1,4 @@
 import type { IGridNext } from "../../next/types.ts";
-import type { GridNestingIssue } from "../../schema/gridNesting/types.ts";
 import type { UseGridStackProps } from "./types.ts";
 import type { GridSize } from "@cell-auto/game-of-life-engine";
 import type { DOMElement } from "ink";
@@ -11,12 +10,14 @@ import { safeParse } from "valibot";
 
 import { GridNext } from "../../next/next.ts";
 import { GridNestingSchema } from "../../schema/gridNesting/gridNesting.ts";
+import { parseIssues } from "../../shared.ts";
 import {
   selectGridMode,
   selectWorldSnapshot,
 } from "../../store/firstGeneration/firstGenerationSlice.ts";
 import { useAppDispatch, useAppSelector } from "../../store/hooks.ts";
 import {
+  dispatchIssues,
   dispatchOffset,
   dispatchOutSnap,
   dispatchRender,
@@ -53,7 +54,7 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
   }, [boundSize, worldSnapshot]);
   const localSize = local.gridSize;
 
-  const issues: GridNestingIssue[] = useMemo(() => {
+  const issues: readonly string[] = useMemo(() => {
     const nestingValidation = safeParse(GridNestingSchema, {
       boxSize: boundSize,
       worldSize,
@@ -63,7 +64,7 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
     if (nestingValidation.success) {
       return [];
     }
-    return nestingValidation.issues;
+    return parseIssues(nestingValidation.issues);
   }, [boundSize, localSize, worldSize]);
 
   const movePlacement = useCallback(
@@ -147,12 +148,18 @@ export const useGridStack = ({ local }: UseGridStackProps) => {
     dispatch(dispatchOutSnap(snapshot.snapshot));
   }, [dispatch, snapshot]);
 
+  useEffect(() => {
+    if (issues === null) {
+      return;
+    }
+
+    dispatch(dispatchIssues(issues));
+  }, [dispatch, issues]);
+
   return useMemo(
     () => ({
       boxRef,
-      issues,
-      worldSize,
     }),
-    [issues, worldSize],
+    [],
   );
 };
